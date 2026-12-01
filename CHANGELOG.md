@@ -1,0 +1,478 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+This changelog begins with the localization + infrastructure roadmap. Changes
+before it are not itemized here; see the git history and the
+[implementation plan](https://github.com/abinauv/dental-erp).
+
+## [Unreleased]
+
+## [3.2.0] - 2026-11-18
+
+Adds a full audit trail: every change to clinic records and every sign-in is
+logged, with who made it and what changed. Also fixes the dashboard's pending
+count, and runs the end-to-end tests on every pull request. One database
+migration; read "Upgrading" below before you upgrade.
+
+### Added
+
+- The audit log (Reports → Audit Log) records every change to clinic records:
+  who made it and when, from where (the web app, the mobile app or the patient
+  portal), which record, and each changed field's old and new value. Until now
+  it held only AI actions, data imports and automations. Changes undone by a
+  failed save aren't logged. Passwords, keys and tokens show only that they
+  changed, and Aadhaar, PAN and bank account numbers only their last four
+  digits.
+- Sign-ins are logged too: staff on the web and in the mobile app, and patients
+  in the portal.
+- The Audit Log page lists each entry's changes (old → new) and the record's
+  name, searches them, filters by more kinds of record, and is translated into
+  German.
+
+### Changed
+
+- The end-to-end test suite runs on every pull request, not only nightly.
+
+### Fixed
+
+- The dashboard's "Today's appointments" card counted every booking from
+  tomorrow on as pending. It now counts today's appointments not yet seen.
+
+### Upgrading
+
+- One migration, `20261118120000_audit_log_record_changes`. It adds two columns
+  and an index to the audit log table, and takes moments.
+- The audit log now grows by one row per change, about 1 KB with its indexes.
+  A clinic making 300 changes a day adds about 120 MB a year. Nothing prunes
+  it.
+
+## [3.1.0] - 2026-11-17
+
+Closes the gaps left after 3.0.0: every dead button now leads somewhere,
+scheduled messages are sent, staff can reset and change their passwords, and
+errors from the server come in the user's language. Also two security fixes.
+One database migration; read "Upgrading" below before you upgrade.
+
+### Added
+
+- An inventory item page (stock levels and status, prices, supplier, recent
+  stock transactions and batches) and item editing. The inventory list's
+  "View details" and "Edit" used to open a missing page.
+- A lab order page (details, status history and documents) with a control to
+  change the order's status, and lab order editing.
+- Refunds from the Payments page, in a dialog.
+- Viewing and editing suppliers, including their status, in the supplier
+  dialog.
+- Editing draft invoices (items, discount, payment terms, notes), saving them
+  as drafts or finalizing them.
+- Editing treatments (clinical notes, teeth, cost, follow-up) and treatment
+  plans (details and procedures; procedures already started stay in the
+  plan with their progress).
+- Insurance claim pages: create a claim from a patient's invoices and
+  insurance policy, view it, edit it while it's a draft, and move it through
+  submission, review, the insurer's decision and settlement. "New Claim",
+  and a claim's "View Details" and "Edit", used to open missing pages.
+- "Send later" on the Communications page: the SMS and email forms take an
+  optional date and time.
+- `GET /api/cron/outbox` sends scheduled messages that are due, for running
+  that from an external scheduler (see `OUTBOX_INTERVAL_SECONDS` below).
+- Forgot password: "Forgot password?" on the sign-in page emails a link to
+  choose a new password. It works once and expires in an hour, and resetting
+  signs the account out everywhere.
+- Changing your password, in Settings → Profile. It signs you out on your
+  other devices.
+- Choosing your own password when someone else set it. Staff created by an
+  admin, staff whose password an admin sets on the Staff page, and staff
+  brought in by a data import must choose their own password at their next
+  sign-in. Until they do, the app shows only that page, the API answers 403
+  (`PASSWORD_CHANGE_REQUIRED`), and the mobile app can't sign them in.
+
+### Changed
+
+- The README is rewritten, with screenshots, a feature overview and an FAQ. The
+  developer setup moved to `docs/DEVELOPMENT.md`; `SELF_HOSTING.md` now also
+  covers health checks and running the image without Compose.
+- New passwords follow the clinic's password rules from Settings → Security
+  (length, upper and lower case, numbers, symbols). This applies when changing
+  or resetting a password, when an admin sets one, and when accepting an
+  invitation, and the rules are ticked off as you type. The rules were saved
+  before but never applied. Clinic signup still needs 8 characters. Password
+  expiry and the page's other settings (session timeout, login attempts,
+  two-factor, IP lists) aren't applied yet.
+- Email uses the server's `SMTP_*` settings for any clinic that hasn't set up
+  its own in Settings → Communications, with the clinic's name as the sender.
+  The sender address can be set with `SMTP_FROM`.
+- Error messages from the server are in the user's language, like the rest of
+  the app: the staff member's or patient's own setting, else their clinic's.
+  They were always English, so a German-speaking clinic saw English errors
+  under German screens. All of them are translated into German. Messages from
+  the mobile app's requests follow the staff member's language too.
+
+### Security
+
+- Staff invitation and signup verification emails were stored in the email
+  log with their links, and any signed-in staff member can read that log.
+  Someone could open a pending invitation meant for a colleague (for example a
+  new admin) and create that account with their own password. Emails are now
+  logged with the token removed, and a migration removes the tokens already
+  logged.
+- Invitation and email-verification tokens were generated with
+  `Math.random()`, which is predictable. They now come from the system's
+  cryptographic random number generator.
+- `POST /api/communications/triggers` accepted a built-in default secret when
+  `CRON_SECRET` was unset. It now refuses every request until `CRON_SECRET` is
+  set. (The Docker Compose setup has always required it.)
+
+### Fixed
+
+- Invoices showed no date: the invoice list, the invoice page ("Created on -")
+  and the billing report's outstanding invoices read a field invoices don't
+  have. They now show the date the invoice was created.
+- The dashboard's upcoming appointments all showed 05:30 am (midnight UTC)
+  instead of their booked time, listed same-day appointments in no particular
+  order, and named the doctor without "Dr." as the rest of the app does.
+- The demo data's doctor was named "Dr. Priya", which showed as "Dr. Dr.
+  Priya Kumar". New installs seed "Priya Kumar".
+- The `SMTP_*` settings in `.env` were documented (password resets "silently
+  do nothing" without them) but nothing read them. They're now the email
+  fallback described above. The `SMS_API_KEY` and `SMS_SENDER_ID` variables,
+  also never read, are gone from the examples: SMS gateways are set per clinic.
+- Scheduled emails and SMS were never sent, unless a Redis queue and its
+  worker were running. The app now sends them itself within a minute of their
+  time. A scheduled SMS still only goes out between 9 AM and 9 PM IST, and a
+  message is cancelled instead if the patient has turned that channel off in
+  the meantime.
+- With more than one clinic, email and SMS could go out through another
+  clinic's SMTP server or SMS gateway. Each clinic now sends with its own
+  settings, and changes to them apply from the next message instead of after
+  a restart.
+- An SMS could not be scheduled at night even for the next day: the 9 AM–9 PM
+  rule was checked against the time of scheduling. It's now checked against the
+  time the SMS will go out.
+- Every email or SMS sent for a particular patient failed with "Patient has
+  disabled email/SMS communication". This covered the automated appointment
+  reminders, birthday wishes, payment reminders, lab-ready notices and review
+  requests, and bulk SMS to patients. A patient without saved communication
+  preferences, which is every patient since nothing saves them, counted as
+  having turned both off. Such patients now get the defaults: email and SMS on.
+
+- Creating a lab order always failed: the form sent work types the database
+  rejects.
+- Searching lab orders, lab vendors, inventory items, medications and
+  prescriptions failed with an error.
+- The lab orders list ignored its vendor, work type and priority filters. The
+  priority filter no longer offers "Rush", which no order can have.
+- The supplier and new stock transaction dialogs had an opaque black backdrop
+  (since 3.0.0).
+- "Medical history" in the patients list opened a missing page; it now opens
+  the patient's medical history.
+- Changing an insurance claim's status (submitting, approving, rejecting or
+  settling it) always failed with an error.
+- Filtering insurance claims by date failed with an error, and the claims
+  list's "Submitted" column was always empty.
+
+### Upgrading
+
+- New passwords must meet the rules on Settings → Security. A clinic that has
+  never saved them gets the defaults shown there: at least 8 characters, with
+  upper and lower case, a number and a symbol. Existing passwords keep
+  working.
+- Imported staff who never changed their temporary password are asked to
+  choose their own at their next sign-in, and can't use the mobile app until
+  they have.
+- For "Forgot password?" to work, give each clinic email settings or set
+  `SMTP_*` in `.env`. Without email, an admin can still set a temporary
+  password on the Staff page.
+- One migration, `20261113120000_redact_tokens_in_email_log`. It only rewrites
+  logged email bodies, replacing invitation and verification tokens with
+  `[removed]`. The emails already sent still work. Take a backup first as
+  usual.
+- Scheduled messages start sending after the upgrade. Any that are already
+  more than 24 hours overdue are cancelled rather than sent late, with a note
+  saying why; ones less than 24 hours overdue are sent.
+- `OUTBOX_INTERVAL_SECONDS` (default 60) sets how often the app checks for due
+  messages; `0` turns that off, for when `/api/cron/outbox` is called from
+  your own scheduler instead. Running both is safe: no message is sent twice.
+- A scheduled email can no longer carry attachments (they were never stored,
+  so they couldn't be sent later).
+- Automated patient messages (appointment reminders, birthday wishes, payment
+  reminders, lab-ready notices, review requests) can now reach patients
+  whenever `POST /api/communications/triggers` runs. If you call it from a
+  scheduler, check your templates and trigger settings first. There is no
+  screen yet to record a patient who asks not to be contacted.
+- Leave `REDIS_URL` unset in the Docker Compose setup: the queue's worker isn't
+  in the image, so with Redis set, email and SMS wait in the queue unsent.
+
+## [3.0.0] - 2026-11-11
+
+A major version because of the browser requirements below. Docker Compose
+installs upgrade as usual: no database migrations and no configuration
+changes.
+
+### Changed
+
+- **Browser support: Safari 16.4+, Chrome and Edge 111+, Firefox 128+.** The
+  app's styles move to Tailwind CSS 4 (from 3.4), which relies on CSS features
+  (cascade layers, `@property`, `color-mix()`) that older browsers lack; in
+  them the app renders unstyled or broken. The look is unchanged in supported
+  browsers.
+- Tailwind CSS 4: the configuration moves from `tailwind.config.js` into
+  `app/globals.css` (`@theme`), PostCSS uses `@tailwindcss/postcss` instead of
+  `tailwindcss` + `autoprefixer`, and `tailwindcss-animate` is replaced by
+  `tw-animate-css`.
+- Prisma 7 (from 5.22). The app reaches MySQL through Prisma's MariaDB driver
+  adapter (`@prisma/adapter-mariadb`) instead of Prisma's native query engine.
+  The generated client lives in `lib/generated/prisma` (created by
+  `npm install`; import from `@/lib/generated/prisma/client`, or `.../enums`
+  for enums), and the CLI's settings are in `prisma.config.ts`.
+- `npm run db:migrate` and `npm run db:push` regenerate the client themselves
+  (Prisma 7's commands no longer do), and `npm run db:seed` runs
+  `prisma db seed`.
+- The Docker image is about 85 MB larger (664 MB). It still carries the Prisma
+  CLI for `migrate deploy`, and Prisma 7's CLI loads more packages, although
+  the app no longer needs Prisma's query engine.
+
+### Added
+
+- Visual snapshot tests for checking UI-wide changes against the UI as it
+  was (`npm run visual:baseline` / `npm run visual:compare`, see
+  TEST_PLAN.md): every page, plus menus, dialogs, toasts and focus states,
+  on desktop, phone and in dark mode. Not run in CI.
+
+### Fixed
+
+- Each app instance could open up to three connection pools of
+  `connection_limit` connections (one per server bundle). It now opens one,
+  and opens its connections at start-up, so each instance holds exactly
+  `DB_CONNECTION_LIMIT`.
+- The AI suggestions' count of unconfirmed appointments for tomorrow always
+  came out as zero.
+- The demo users created by `npm run db:seed` couldn't sign in.
+- SELF_HOSTING.md showed image versions with a leading `v` (`v1.0.0`), a tag
+  that doesn't exist; the images are tagged `3.0.0`, `3.0`, `3` and `latest`.
+
+### Upgrading
+
+- Before upgrading, check that the browsers your clinic uses are supported
+  (see above). On iPhones and iPads, Safari updates with the system, so they
+  need iOS/iPadOS 16.4 or later.
+- No database migrations. `DATABASE_URL` keeps its format and its
+  `connection_limit`, `pool_timeout`, `connect_timeout` and `socket`
+  parameters; other Prisma-specific parameters are ignored.
+- The connection to MySQL is encrypted only when `DATABASE_URL` has
+  `sslaccept=strict` (verify the server certificate), `sslaccept=accept_invalid_certs`
+  or `sslcert=<CA file>`. If your database requires TLS, add one of them. The
+  bundled Docker Compose setup doesn't need it.
+- Prisma no longer reads `.env` itself. The npm scripts load it; when running
+  a script directly, use `npx tsx --env-file-if-exists=.env <script>`.
+
+## [2.1.2] - 2026-11-10
+
+### Security
+
+- Dependency overrides for the two open advisories: exceljs's uuid is raised
+  to 11.1.1 (exceljs's latest release still pins uuid 8; the affected v3/v5/v6
+  functions were never called), and the ESLint tooling's minimatch to 11
+  (development only).
+
+### Fixed
+
+- Automated and system messages were never sent: appointment reminders,
+  birthday wishes, payment reminders, lab-ready notifications, review
+  requests, clinic-signup verification emails, staff invitations (and
+  resends), and the settings "send test message" button. Each failed before
+  sending because its log row was written without a clinic, which the
+  database rejected. They now record the clinic. Messages sent by hand from
+  the Communications page were not affected.
+- Template emails only use templates that belong to the sender's clinic.
+- Removing a device on the Devices page did nothing: the page waited for a
+  confirmation dialog that it never displayed.
+- The AI settings page shows whether the AI provider's credentials are
+  configured, instead of always saying "Check .env".
+- The AI analytics endpoints (patient segments, no-show risk, inventory and
+  cash-flow forecasts) answer a signed-in user without the right role with
+  403 instead of 401.
+
+### Changed
+
+- Removed about 200 unused imports, variables, functions and validation
+  schemas flagged by code scanning. No behaviour change. `DAILY_DOMAIN` is
+  dropped from the docs: the app never read it (Daily.co room URLs come from
+  its API).
+
+### Upgrading
+
+- No migrations or configuration changes. Automated reminders, signup
+  verification emails and staff invitations start sending once SMTP/SMS is
+  configured; check your templates and trigger settings before upgrading if
+  you don't want them to start.
+
+## [2.1.1] - 2026-11-10
+
+### Security
+
+- SMS and email history (`GET /api/communications/sms` and `/email`) returned
+  every clinic's messages, not just the caller's: any signed-in staff member
+  could read other clinics' patient phone numbers, email addresses and message
+  text. Both are now scoped to the caller's clinic. Present since the first
+  release.
+- The SMS log no longer stores patient-portal login codes: the code is masked
+  in the log, while the patient still receives it.
+- Message history filters are validated: `limit` is capped at 1000 and invalid
+  dates are rejected.
+
+### Upgrading
+
+- No migrations or configuration changes. Upgrade promptly: every earlier
+  release exposes other clinics' message history to signed-in staff.
+
+## [2.1.0] - 2026-11-10
+
+### Fixed
+
+- Staff created by a data import can now sign in. Each was given a random
+  temporary password that was never shown to anyone; the import result now
+  lists them once, with a copy button, for the admin to hand out.
+- Staff import maps role names like "Lab Tech" or "accountant" onto the
+  app's roles. Unknown roles (e.g. "Nurse", which used to fail the row) import
+  as receptionists.
+
+### Security
+
+- Rate limits on the mobile token, patient OTP, public booking and public
+  payment endpoints no longer trust the client-supplied first
+  `X-Forwarded-For` entry, which let a client pick a fresh rate-limit key per
+  request behind a proxy that appends to that header. They now use the same
+  rules as the sign-in limiter, and IPv6 clients are limited per /64.
+- Patient portal OTPs are stored as an HMAC keyed with `NEXTAUTH_SECRET`
+  instead of the code itself, compared in constant time, and generated from a
+  cryptographic source instead of `Math.random()`. Codes requested before the
+  upgrade (valid for 5 minutes) stop working; patients request a new one.
+- The patient portal no longer falls back to a built-in signing secret when
+  `NEXTAUTH_SECRET` is unset in production; it refuses to sign instead.
+
+### Added
+
+- `TRUSTED_PROXIES` (optional): the addresses or CIDR ranges of your reverse
+  proxies, for setups where the proxy appends to `X-Forwarded-For` or there is
+  more than one hop. Not needed behind the bundled Caddy config. See
+  SELF_HOSTING.md.
+
+### Changed
+
+- Dependency updates: Next.js 16.4.5, Better Auth 1.7.18, @hookform/resolvers
+  7, nodemailer 10.3.1, lucide-react 1.70, the AWS and Anthropic SDKs, and
+  (development) jsdom 31, @testing-library/jest-dom 7, Vite 8.3.6, Vitest 5.1
+  and @types/node 26. GitHub Actions moved to setup-node 7, upload-artifact 7,
+  docker/metadata-action 6 and docker/login-action 4.
+
+### Upgrading
+
+- No database migrations and no required configuration changes. Set
+  `TRUSTED_PROXIES` only if your reverse proxy appends to `X-Forwarded-For`
+  (see SELF_HOSTING.md).
+
+## [2.0.1] - 2026-11-08
+
+### Fixed
+
+- Clinics are no longer capped at 3 staff, 100 patients and 500 MB of
+  storage. Clinic signup put every clinic on the hosted edition's FREE plan,
+  whose caps a self-hosted install had no way to raise. New clinics are
+  unlimited, and a migration lifts the caps on existing ones.
+
+### Removed
+
+- The public `/pricing` page, which listed hosted-edition plans that cannot be
+  bought for a self-hosted install.
+
+### Upgrading
+
+- Apply the database migration `20261108120000_self_hosted_unlimited`
+  (`npx prisma migrate deploy`; with Docker Compose, the `migrate` service runs
+  it).
+
+## [2.0.0] - 2026-11-08
+
+### Added
+
+- Internationalization across the client UI with `next-intl` and clinic-aware
+  formatters; `en-IN`, `en-US`, and a full `de-DE` locale (German on core
+  flows, English fallback elsewhere).
+- Pluggable tax providers (`lib/tax`): India GST (CGST/SGST/IGST), EU VAT, and
+  US sales tax, selected by country.
+- Per-country seed data and geography (`prisma/seed-data/{IN,US,DE}`, region
+  lists for address fields) and clinic-timezone-aware calendar sync.
+- Staff Documents tab (uploads via the storage driver), an Add-Supplier form,
+  billing-report Excel export, and an AI API-key status check.
+- Outlook Calendar integration (Microsoft Graph), alongside Google Calendar.
+- Background job queue (BullMQ) for email/SMS dispatch and communication
+  triggers, with a zero-config inline fallback when `REDIS_URL` is unset.
+- Single sign-on via OIDC, enabled by configuration (`OIDC_ISSUER`); no change
+  to the credentials login when unset.
+- Choice of AI provider via `AI_PROVIDER`: OpenRouter (default), Anthropic, or
+  Amazon Bedrock.
+- Structured JSON logging (pino) to stdout, replacing ad-hoc `console.*` in
+  server code.
+- Dependabot (npm + GitHub Actions) and a CodeQL analysis workflow.
+- Community health files: Code of Conduct, this changelog, and `CODEOWNERS`.
+
+### Changed
+
+- **Node.js 24 LTS is now required to run the app** (the Docker image is built
+  on `node:24-alpine`). Node 22.22.2+ still works for development.
+- Authentication migrated from next-auth to Better Auth. Existing passwords are
+  preserved (bcrypt); the mobile Bearer-token and patient-OTP paths are
+  unchanged. Better Auth's own sign-up endpoints are disabled: accounts are
+  only created by clinic signup, invitations, staff management and import.
+- Dependency majors: date-fns 4, lucide-react 1, @hookform/resolvers 6, and
+  (development) ESLint 10, TypeScript 7, Vite 8, Vitest 5, jsdom 30.
+
+### Removed
+
+- The subscription page. The self-hosted edition has no paid plans.
+
+### Security
+
+- Brute-force throttling on staff login and the mobile-token endpoint.
+- Rate limiting on patient OTP send/verify, AI chat, public booking and the
+  public payment endpoints; shared across instances via Redis when
+  `REDIS_URL` is set.
+- Payment gateway webhooks only settle successful payments; signed failure
+  events (for example Razorpay `payment.failed`) are acknowledged and ignored.
+- A gateway order can only settle the invoice it was created for, Razorpay
+  payments must be captured or authorized, and gateway signatures are compared
+  in constant time.
+- Analytics report export (HTML) escapes all request and database text, and
+  fetches its data in-process instead of from a host taken from the request.
+- The video-room API only acts on the caller's own hospital's consultations.
+- Staff Aadhaar/PAN numbers, salary, bank details, date of birth and home
+  address are only returned to admins and to the staff member themselves.
+- Deactivating a staff member, or resetting their password, ends their web
+  sessions; mobile tokens stop working as soon as the user or their clinic is
+  deactivated.
+- Email address validation no longer backtracks quadratically on long input.
+- nodemailer 10.1.4 (address-parser fixes).
+
+### Upgrading
+
+- Run on Node.js 24.
+- Apply database migrations (`npx prisma migrate deploy`; with Docker Compose,
+  the one-shot `migrate` service runs it): `20261027120000_add_invoice_tax_components`,
+  `20261029120000_add_staff_document`, `20261029130000_add_better_auth` and
+  `20261105120000_sync_credential_accounts`, in that order.
+- No environment variable changes are required: Better Auth reuses
+  `NEXTAUTH_SECRET` and `NEXTAUTH_URL`.
+- Web users are signed out once by the auth migration and sign in again with
+  their existing password. Mobile app sessions are unaffected.
+
+## [1.0.0]
+
+- Initial feature-complete release: patient management, appointments, billing
+  and GST invoicing, treatments, inventory, lab, CRM, communications, the
+  patient portal, tele-dentistry, AI features, self-hosting (Docker, storage
+  drivers, backups), and health/readiness probes.
