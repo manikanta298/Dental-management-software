@@ -74,7 +74,7 @@ export async function getStaffUserFromToken(token: string): Promise<StaffSession
   } catch { return null }
 }
 
-/** JWT-backed replacement for the former Better Auth server session. */
+/** JWT-backed staff session lookup. */
 export async function getServerSession() {
   const token = (await cookies()).get(STAFF_AUTH_COOKIE)?.value
   if (!token) return null

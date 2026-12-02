@@ -7,3 +7,7 @@ ALTER TABLE `User`
 DROP TABLE IF EXISTS `BaSession`;
 DROP TABLE IF EXISTS `BaAccount`;
 DROP TABLE IF EXISTS `BaVerification`;
+
+-- Remove the unused legacy database-session tables; staff sessions are JWT-only.
+DROP TABLE IF EXISTS `Session`;
+DROP TABLE IF EXISTS `Account`;
