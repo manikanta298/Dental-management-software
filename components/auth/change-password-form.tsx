@@ -12,8 +12,7 @@ import { authClient } from '@/lib/auth-client'
 import { passwordProblems, type PasswordPolicy } from '@/lib/password-policy'
 
 /**
- * Current password, new password and confirmation; changes it through Better
- * Auth (which checks the clinic's rules again) and signs out other devices.
+ * Current password, new password and confirmation; changes it through the application's JWT-protected password endpoint.
  */
 export function ChangePasswordForm({
   policy,

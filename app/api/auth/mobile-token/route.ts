@@ -15,8 +15,7 @@ const loginSchema = z.object({
   password: z.string().min(6),
 })
 
-// Brute-force throttle: this custom route is outside Better Auth's built-in
-// rate limiter, so cap attempts per client IP + email.
+// Brute-force throttle for the native-app login endpoint.
 const MAX_ATTEMPTS = 5
 const WINDOW_MS = 5 * 60 * 1000
 

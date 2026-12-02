@@ -47,22 +47,13 @@ test.describe('Authentication', () => {
     })
   })
 
-  test('should have link to signup page', async ({ page }) => {
+  test('should not expose public registration', async ({ page }) => {
     await page.goto('/login')
-
-    const signupLink = page.getByRole('link', { name: /sign up|register|create account/i })
-    await expect(signupLink).toBeVisible()
-  })
-
-  test('should show signup form', async ({ page }) => {
+    await expect(page.getByRole('link', { name: /sign up|register|create account/i })).toHaveCount(0)
     await page.goto('/signup')
-
-    // Check for signup form elements
-    await expect(page.getByRole('heading', { name: /sign up|register|create/i })).toBeVisible()
-    await expect(page.getByLabel(/hospital|clinic|name/i).first()).toBeVisible()
-    await expect(page.getByLabel(/email/i)).toBeVisible()
-    await expect(page.getByLabel(/password/i).first()).toBeVisible()
+    await expect(page).toHaveURL(/.*login/)
   })
+
 
   test('should have link to pricing page', async ({ page }) => {
     await page.goto('/login')

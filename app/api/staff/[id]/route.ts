@@ -3,7 +3,6 @@ import { prisma } from '@/lib/prisma'
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import bcrypt from 'bcryptjs'
 import { logger } from '@/lib/logger'
-import { syncCredentialAccount } from '@/lib/auth-credentials'
 import { PasswordPolicyError, assertPasswordAllowed } from '@/lib/password-policy.server'
 import { redactStaff } from '@/lib/staff-privacy'
 import { translateError } from '@/lib/i18n/api-messages'
@@ -142,6 +141,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
           // they're asked for their own at their next sign-in.
           userUpdateData.mustChangePassword = existingStaff.userId !== session.user.id
         }
+        // Bump the JWT version so existing tokens are rejected after a password reset or deactivation.
+        if (isActive === false || newPassword) userUpdateData.authVersion = { increment: 1 }
         if (firstName || lastName) {
           userUpdateData.name = `${firstName || existingStaff.firstName} ${lastName || existingStaff.lastName}`
         }
@@ -150,15 +151,6 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
           where: { id: existingStaff.userId },
           data: userUpdateData,
         })
-        if (userUpdateData.password) {
-          await syncCredentialAccount(tx, existingStaff.userId, userUpdateData.password)
-        }
-        // Deactivation and an admin password reset both end the user's web
-        // sessions. Sign-in already refuses inactive users; this stops the
-        // ones that are signed in now (after the 5-minute session cookie cache).
-        if (isActive === false || userUpdateData.password) {
-          await tx.baSession.deleteMany({ where: { userId: existingStaff.userId } })
-        }
       }
 
       // Update staff profile

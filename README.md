@@ -177,7 +177,7 @@ Sign in at <http://localhost:3000> as `admin@demo-dental.com` / `Admin@123`.
 | --------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Framework | [Next.js 16](https://nextjs.org/) (App Router), [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/)   |
 | Database  | [MySQL 8](https://www.mysql.com/) with [Prisma 7](https://www.prisma.io/)                                                       |
-| Auth      | [Better Auth](https://www.better-auth.com/): email and password, optional OpenID Connect SSO                                    |
+| Auth      | Stateless JWT authentication: HttpOnly browser cookie and Bearer tokens for mobile; bcrypt passwords |
 | UI        | [Tailwind CSS 4](https://tailwindcss.com/), [Radix UI](https://www.radix-ui.com/), [shadcn/ui](https://ui.shadcn.com/)          |
 | i18n      | [next-intl](https://next-intl.dev/): en-IN, en-US and de-DE                                                                     |
 | AI        | [OpenRouter](https://openrouter.ai/), [Anthropic](https://www.anthropic.com/) or [AWS Bedrock](https://aws.amazon.com/bedrock/) |
@@ -277,7 +277,7 @@ DentalERP is released under the [MIT License](LICENSE).
 ## Acknowledgments
 
 Built on [Next.js](https://nextjs.org/), [Prisma](https://www.prisma.io/),
-[Better Auth](https://www.better-auth.com/), [shadcn/ui](https://ui.shadcn.com/),
+[jose](https://github.com/panva/jose), [bcryptjs](https://github.com/dcodeIO/bcrypt.js), [shadcn/ui](https://ui.shadcn.com/),
 [Radix UI](https://www.radix-ui.com/), [next-intl](https://next-intl.dev/) and
 [Recharts](https://recharts.org/), with thanks to everyone who has reported
 issues and contributed code.

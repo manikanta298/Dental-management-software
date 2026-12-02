@@ -1,140 +1,51 @@
 import { randomInt } from 'crypto'
 import { NextResponse } from 'next/server'
-import { headers } from 'next/headers'
-import { jwtVerify } from 'jose'
-import { auth } from './auth'
+import { headers, cookies } from 'next/headers'
+import { getStaffUserFromToken, STAFF_AUTH_COOKIE } from './auth'
 import { prisma } from './prisma'
 import { translateError } from './i18n/api-messages'
 import { auditUserAgent, beginAuditActor } from './audit-context'
 import { clientAddress } from './trusted-proxies'
 
-// Someone whose password was set by an admin or an import must choose their
-// own before using the app. The web app sends them to /change-password; the
-// API answers this until they have.
 export const PASSWORD_CHANGE_REQUIRED = 'PASSWORD_CHANGE_REQUIRED'
 async function passwordChangeRequired() {
   return NextResponse.json(
-    {
-      error: await translateError('Choose a new password before continuing.'),
-      code: PASSWORD_CHANGE_REQUIRED,
-    },
+    { error: await translateError('Choose a new password before continuing.'), code: PASSWORD_CHANGE_REQUIRED },
     { status: 403 }
   )
 }
 
-/**
- * Verify a mobile Bearer token (JWT signed with NEXTAUTH_SECRET via jose).
- * Returns the decoded user payload, PASSWORD_CHANGE_REQUIRED, or null.
- */
-async function verifyMobileToken(): Promise<any | null> {
-  try {
-    const headersList = await headers()
-    const authHeader = headersList.get('authorization')
-    if (!authHeader?.startsWith('Bearer ')) return null
-
-    const token = authHeader.slice(7)
-    const secret = new TextEncoder().encode(process.env.NEXTAUTH_SECRET!)
-    const { payload } = await jwtVerify(token, secret, { algorithms: ['HS256'] })
-
-    // A JWT can't be revoked, so check on every request that the user and the
-    // clinic are still active. Deactivating staff then cuts off mobile access
-    // straight away instead of when the token expires.
-    const user = await prisma.user.findUnique({
-      where: { id: payload.sub },
-      select: {
-        isActive: true,
-        mustChangePassword: true,
-        hospital: { select: { isActive: true } },
-      },
-    })
-    if (!user?.isActive || !user.hospital?.isActive) return null
-    if (user.mustChangePassword) return PASSWORD_CHANGE_REQUIRED
-
-    return {
-      id: payload.sub,
-      email: payload.email,
-      name: payload.name,
-      role: payload.role,
-      staffId: payload.staffId,
-      hospitalId: payload.hospitalId,
-      isHospitalAdmin: payload.isHospitalAdmin,
-    }
-  } catch {
-    return null
-  }
-}
-
-/**
- * Get authenticated user's hospital context for API routes.
- * Supports both NextAuth session cookies (web) and Bearer tokens (mobile).
- */
+/** Staff web requests use the HttpOnly JWT cookie; native clients use Bearer JWT. */
 export async function getAuthenticatedHospital() {
-  // Changes this request makes are logged as this user's (lib/audit-log). It
-  // must start before the first await to reach the calling route.
   const actor = beginAuditActor()
   const requestHeaders = await headers()
   actor.ipAddress = clientAddress(requestHeaders) ?? undefined
   actor.userAgent = auditUserAgent(requestHeaders.get('user-agent'))
 
-  // Try the Better Auth web session first (cookie).
-  const session = await auth.api.getSession({ headers: requestHeaders })
+  const cookieToken = (await cookies()).get(STAFF_AUTH_COOKIE)?.value
+  const authorization = requestHeaders.get('authorization')
+  const bearerToken = authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined
+  const token = cookieToken || bearerToken
+  const user = token ? await getStaffUserFromToken(token) : null
 
-  if (session?.user) {
-    const u = session.user as typeof session.user & {
-      role: string
-      staffId?: string
-      hospitalId: string
-      isHospitalAdmin: boolean
-    }
-    // Read from the database, not the session: the session cookie caches the
-    // user for minutes, and this changes when they set their password.
-    const flags = await prisma.user.findUnique({
-      where: { id: u.id },
-      select: { mustChangePassword: true },
-    })
-    if (flags?.mustChangePassword) {
-      return { error: await passwordChangeRequired(), user: null, hospitalId: null }
-    }
-    Object.assign(actor, { userId: u.id, hospitalId: u.hospitalId, source: 'web' })
+  if (!user) {
     return {
-      error: null,
-      // Keep the exact shape the rest of the app and the mobile path produce.
-      user: {
-        id: u.id,
-        email: u.email,
-        name: u.name,
-        role: u.role,
-        staffId: u.staffId,
-        hospitalId: u.hospitalId,
-        isHospitalAdmin: u.isHospitalAdmin,
-      },
-      hospitalId: u.hospitalId,
+      error: NextResponse.json({ error: await translateError('Unauthorized') }, { status: 401 }),
+      user: null,
+      hospitalId: null,
     }
   }
-
-  // Fallback: try mobile Bearer token
-  const mobileUser = await verifyMobileToken()
-  if (mobileUser === PASSWORD_CHANGE_REQUIRED) {
+  if (user.mustChangePassword) {
     return { error: await passwordChangeRequired(), user: null, hospitalId: null }
   }
-  if (mobileUser) {
-    Object.assign(actor, {
-      userId: mobileUser.id,
-      hospitalId: mobileUser.hospitalId,
-      source: 'mobile',
-    })
-    return {
-      error: null,
-      user: mobileUser,
-      hospitalId: mobileUser.hospitalId,
-    }
-  }
 
-  return {
-    error: NextResponse.json({ error: await translateError('Unauthorized') }, { status: 401 }),
-    user: null,
-    hospitalId: null,
+  const source = cookieToken ? 'web' : 'mobile'
+  Object.assign(actor, { userId: user.id, hospitalId: user.hospitalId, source })
+  const authenticatedUser = {
+    id: user.id, email: user.email, name: user.name, role: user.role,
+    staffId: user.staffId, hospitalId: user.hospitalId, isHospitalAdmin: user.isHospitalAdmin,
   }
+  return { error: null, user: authenticatedUser, hospitalId: user.hospitalId }
 }
 
 /**

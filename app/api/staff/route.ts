@@ -3,7 +3,6 @@ import { prisma } from '@/lib/prisma'
 import { requireAuthAndRole, checkStaffLimit } from '@/lib/api-helpers'
 import bcrypt from 'bcryptjs'
 import { logger } from '@/lib/logger'
-import { syncCredentialAccount } from '@/lib/auth-credentials'
 import { PasswordPolicyError, assertPasswordAllowed } from '@/lib/password-policy.server'
 import { redactStaff } from '@/lib/staff-privacy'
 import { translateError } from '@/lib/i18n/api-messages'
@@ -232,7 +231,6 @@ export async function POST(request: NextRequest) {
           hospitalId,
         },
       })
-      await syncCredentialAccount(tx, user.id, hashedPassword)
 
       // Create staff profile
       const staff = await tx.staff.create({
