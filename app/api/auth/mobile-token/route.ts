@@ -8,6 +8,7 @@ import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
 import { recordSignIn } from '@/lib/audit-log'
 import { clientAddress } from '@/lib/trusted-proxies'
+import { isSingleAdminEmail } from '@/lib/single-admin'
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -34,6 +35,9 @@ export async function POST(req: NextRequest) {
     }
 
     const { email, password } = validated.data
+    if (!isSingleAdminEmail(email)) {
+      return NextResponse.json({ error: await translateError('Invalid credentials') }, { status: 401 })
+    }
 
     const limit = await checkRateLimit(
       `mobile-token:${getClientIp(req)}:${email}`,
