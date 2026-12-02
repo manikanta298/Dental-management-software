@@ -130,19 +130,10 @@ function LoginForm() {
           </div>
         )}
 
-        <div className="mt-6 text-center text-sm">
-          <p className="text-muted-foreground">
-            {t('noAccount')}{' '}
-            <a href="/signup" className="text-primary hover:underline">
-              {t('signUp')}
-            </a>
-          </p>
+        <div className="mt-6 border-t pt-4 text-center text-sm text-muted-foreground">
+          Administrator access only. Public registration is disabled.
         </div>
 
-        <div className="mt-4 text-center text-xs text-muted-foreground border-t pt-4">
-          <p>{t('demoCredentials')}</p>
-          <p className="font-mono mt-1">admin@demo-dental.com / Admin@123</p>
-        </div>
       </CardContent>
     </Card>
   )
