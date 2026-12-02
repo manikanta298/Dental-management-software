@@ -7,7 +7,6 @@ import { ENTITY_SCHEMAS, coerceValue } from '@/lib/import/schema-definitions'
 import bcrypt from 'bcryptjs'
 import { randomBytes } from 'crypto'
 import { logger } from '@/lib/logger'
-import { syncCredentialAccount } from '@/lib/auth-credentials'
 import { translateError } from '@/lib/i18n/api-messages'
 
 export async function POST(req: NextRequest) {
@@ -399,7 +398,6 @@ async function importStaff(
             mustChangePassword: true,
           },
         })
-        await syncCredentialAccount(tx, user.id, hashedPassword)
 
         await tx.staff.create({
           data: {
