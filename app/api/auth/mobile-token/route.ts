@@ -102,6 +102,7 @@ export async function POST(req: NextRequest) {
       staffId: user.staff?.id,
       hospitalId: user.hospitalId,
       isHospitalAdmin: user.isHospitalAdmin,
+      authVersion: user.authVersion,
     })
       .setProtectedHeader({ alg: 'HS256' })
       .setIssuedAt()
