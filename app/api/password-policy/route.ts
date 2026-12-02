@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/lib/auth'
+import { getServerSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { getPasswordPolicy } from '@/lib/password-policy.server'
 import { userIdForResetToken } from '@/lib/auth-passwords'
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
       )
     }
   } else {
-    const session = await auth.api.getSession({ headers: req.headers })
+    const session = await getServerSession()
     if (!session?.user)
       return NextResponse.json({ error: await translateError('Unauthorized') }, { status: 401 })
     userId = session.user.id

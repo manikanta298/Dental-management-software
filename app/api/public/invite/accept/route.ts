@@ -4,7 +4,6 @@ import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { StaffInviteStatus, Role } from '@/lib/generated/prisma/enums'
 import { logger } from '@/lib/logger'
-import { syncCredentialAccount } from '@/lib/auth-credentials'
 import {
   PasswordPolicyError,
   assertPasswordAllowed,
@@ -135,7 +134,6 @@ export async function POST(request: Request) {
           },
         },
       })
-      await syncCredentialAccount(tx, user.id, hashedPassword)
 
       // Mark invite as accepted
       await tx.staffInvite.update({

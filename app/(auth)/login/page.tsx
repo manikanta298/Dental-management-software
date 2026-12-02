@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, Suspense } from 'react'
-import { signIn, oidcEnabled, signInWithOidc } from '@/lib/auth-client'
+import { signIn } from '@/lib/auth-client'
 import { useTranslations } from 'next-intl'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
@@ -115,20 +115,6 @@ function LoginForm() {
             {t('submit')}
           </Button>
         </form>
-
-        {oidcEnabled && (
-          <div className="mt-4">
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              disabled={isLoading}
-              onClick={() => signInWithOidc(callbackUrl)}
-            >
-              {t('ssoButton')}
-            </Button>
-          </div>
-        )}
 
         <div className="mt-6 border-t pt-4 text-center text-sm text-muted-foreground">
           Administrator access only. Public registration is disabled.

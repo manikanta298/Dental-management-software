@@ -202,10 +202,7 @@ model User {
   id                 String    @id @default(cuid())
   hospitalId         String
   email              String    @unique
-  // bcrypt hash, kept in step with the credential BaAccount row (see
-  // lib/auth-credentials). The empty default exists only so Better Auth's
-  // schema check accepts the column — Better Auth never inserts users here,
-  // the app always sets a real hash, and an empty hash can never authenticate.
+  // bcrypt hash used by staff JWT login.
   password           String    @default("")
   name               String
   phone              String?
@@ -216,9 +213,8 @@ model User {
   image              String?
   mustChangePassword Boolean   @default(false)
 
-  // Better Auth's boolean email-verified flag. Kept separate from the app's
-  // DateTime `emailVerified` above (Better Auth requires a boolean).
-  emailVerifiedBa Boolean @default(false)
+  // Incremented on password changes to invalidate previously issued JWTs.
+  authVersion        Int       @default(0)
 
   // Personal locale override, BCP 47. NULL means "inherit from the clinic" and
   // is deliberately NOT defaulted: a default would be indistinguishable from an
@@ -233,10 +229,6 @@ model User {
   staff                     Staff?
   auditLogs                 AuditLog[]
   notifications             Notification[]
-  sessions                  Session[]
-  accounts                  Account[]
-  baSessions                BaSession[]
-  baAccounts                BaAccount[]
   aiConversations           AIConversation[]
   calendarIntegrations      CalendarIntegration[]
   pushDevices               PushDevice[]
@@ -250,90 +242,12 @@ model User {
   @@index([hospitalId])
 }
 
-model Account {
-  id                String  @id @default(cuid())
-  userId            String
-  type              String
-  provider          String
-  providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String? @db.Text
-  session_state     String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([provider, providerAccountId])
-}
-
-model Session {
-  id           String   @id @default(cuid())
-  sessionToken String   @unique
-  userId       String
-  expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
 model VerificationToken {
   identifier String
   token      String   @unique
   expires    DateTime
 
   @@unique([identifier, token])
-}
-
-// ── Better Auth tables (staff/web session layer) ──────────────────────────────
-// Better Auth's core schema, mapped to Ba-prefixed tables so they don't collide
-// with the vestigial next-auth-shaped Account/Session/VerificationToken above.
-// The `user` model is mapped onto the existing User table in lib/auth.ts.
-
-model BaSession {
-  id        String   @id @default(cuid())
-  expiresAt DateTime
-  token     String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ipAddress String?
-  userAgent String?  @db.Text
-  userId    String
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-}
-
-model BaAccount {
-  id                    String    @id @default(cuid())
-  accountId             String
-  providerId            String
-  userId                String
-  accessToken           String?   @db.Text
-  refreshToken          String?   @db.Text
-  idToken               String?   @db.Text
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?   @db.Text
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-}
-
-model BaVerification {
-  id         String    @id @default(cuid())
-  identifier String
-  value      String    @db.Text
-  expiresAt  DateTime
-  createdAt  DateTime? @default(now())
-  updatedAt  DateTime? @updatedAt
-
-  @@index([identifier])
 }
 
 enum Role {

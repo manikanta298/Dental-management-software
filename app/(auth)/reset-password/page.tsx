@@ -38,8 +38,7 @@ function StatusCard({
   )
 }
 
-// Better Auth's emailed link (/api/auth/reset-password/<token>) checks the
-// token and lands here with ?token=…, or with ?error=INVALID_TOKEN.
+// JWT-based password reset links carry a one-time token in ?token=….
 function ResetPasswordContent() {
   const t = useTranslations('auth.reset')
   const tRules = useTranslations('auth.passwordRules')
