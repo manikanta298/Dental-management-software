@@ -28,6 +28,7 @@ function LoginForm() {
   const t = useTranslations('auth.login')
   const tCommon = useTranslations('common')
   const [isLoading, setIsLoading] = useState(false)
+  const [isDemoLoading, setIsDemoLoading] = useState(false)
   const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
 
   const {
@@ -37,6 +38,28 @@ function LoginForm() {
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   })
+
+  const onDemoLogin = async () => {
+    setIsDemoLoading(true)
+    try {
+      const response = await fetch('/api/auth/demo-login', {
+        method: 'POST',
+        credentials: 'same-origin',
+      })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(result.error || 'Demo login is unavailable')
+      router.push('/dashboard')
+      router.refresh()
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Demo login unavailable',
+        description: error instanceof Error ? error.message : 'Please try again later.',
+      })
+    } finally {
+      setIsDemoLoading(false)
+    }
+  }
 
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true)
@@ -88,7 +111,7 @@ function LoginForm() {
               type="email"
               placeholder={t('emailPlaceholder')}
               {...register('email')}
-              disabled={isLoading}
+              disabled={isLoading || isDemoLoading}
             />
             {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
           </div>
@@ -115,6 +138,29 @@ function LoginForm() {
             {t('submit')}
           </Button>
         </form>
+
+        {process.env.NEXT_PUBLIC_DEMO_LOGIN_ENABLED === 'true' && (
+          <div className="mt-4 space-y-2">
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <div className="h-px flex-1 bg-border" />
+              <span>OR</span>
+              <div className="h-px flex-1 bg-border" />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={onDemoLogin}
+              disabled={isLoading || isDemoLoading}
+            >
+              {isDemoLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isDemoLoading ? 'Opening demo clinic…' : 'Explore Demo Clinic'}
+            </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              Read-only access with sample clinic data. Changes are disabled.
+            </p>
+          </div>
+        )}
 
         <div className="mt-6 border-t pt-4 text-center text-sm text-muted-foreground">
           Administrator access only. Public registration is disabled.
