@@ -29,13 +29,27 @@ export default async function proxy(req: NextRequest) {
   const { nextUrl } = req
   const pathname = nextUrl.pathname
 
-  // API routes perform their own authentication using the staff JWT cookie
-  // or a Bearer JWT for native clients.
-  if (pathname.startsWith('/api/')) return NextResponse.next()
+  // Demo JWTs are read-only: block writes across API routes and server actions.
+  if (pathname.startsWith('/api/')) {
+    const apiToken = req.cookies.get(STAFF_AUTH_COOKIE)?.value
+    const apiUser = apiToken ? await getStaffUserFromToken(apiToken) : null
+    if (
+      apiUser?.isDemo &&
+      !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
+      pathname !== '/api/auth/logout'
+    ) {
+      return NextResponse.json({ error: 'Demo access is read-only' }, { status: 403 })
+    }
+    return NextResponse.next()
+  }
 
   const token = req.cookies.get(STAFF_AUTH_COOKIE)?.value
   const user = token ? await getStaffUserFromToken(token) : null
   const isLoggedIn = !!user
+
+  if (user?.isDemo && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    return NextResponse.json({ error: 'Demo access is read-only' }, { status: 403 })
+  }
 
   const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route))
   const isLandingPage = pathname === '/'
