@@ -225,6 +225,9 @@ export const auth = betterAuth({
     // Add staffId (a Staff relation, not a User column) to the session user so
     // callers that read session.user.staffId keep working.
     customSession(async ({ user, session }) => {
+      if (!isSingleAdminEmail(user.email)) {
+        throw new APIError('UNAUTHORIZED', { message: 'This application is restricted to its configured administrator' })
+      }
       const staff = await prisma.staff.findFirst({
         where: { userId: user.id },
         select: { id: true },
