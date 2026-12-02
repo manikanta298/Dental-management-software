@@ -16,6 +16,7 @@ import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from './password-policy'
 import { trustedProxies } from './trusted-proxies'
 import { currentAuditActor } from './audit-context'
 import { recordSignIn } from './audit-log'
+import { isSingleAdminEmail } from './single-admin'
 
 // Better Auth replaces next-auth as the staff/web session layer. The two
 // independent token paths are unchanged and intentionally NOT routed through
@@ -146,6 +147,11 @@ export const auth = betterAuth({
   // A new password (change or reset) must follow the clinic's rules.
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === '/sign-in/email') {
+        const email = (ctx.body as Record<string, unknown> | undefined)?.email
+        if (!isSingleAdminEmail(email)) throw new APIError('UNAUTHORIZED', { message: 'This application is restricted to its configured administrator' })
+        return
+      }
       if (ctx.path !== '/change-password' && ctx.path !== '/reset-password') return
       const body = (ctx.body ?? {}) as Record<string, unknown>
       let userId: string | null = null
@@ -179,10 +185,10 @@ export const auth = betterAuth({
         before: async (session) => {
           const user = await prisma.user.findUnique({
             where: { id: session.userId },
-            select: { isActive: true, hospital: { select: { isActive: true } } },
+            select: { email: true, isActive: true, hospital: { select: { isActive: true } } },
           })
-          if (!user || !user.isActive || !user.hospital || !user.hospital.isActive) {
-            throw new APIError('UNAUTHORIZED', { message: 'Account or clinic is inactive' })
+          if (!user || !isSingleAdminEmail(user.email) || !user.isActive || !user.hospital || !user.hospital.isActive) {
+            throw new APIError('UNAUTHORIZED', { message: 'Account is not the configured administrator or its clinic is inactive' })
           }
           return { data: session }
         },
