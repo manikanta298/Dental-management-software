@@ -1,5 +1,7 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+
 type AuthFailure = { status: number; code?: string; message?: string }
 type AuthResult = { error: AuthFailure | null; data?: unknown }
 
@@ -43,4 +45,32 @@ export const authClient = {
     post('/api/auth/request-password-reset', body),
   resetPassword: (body: { newPassword: string; token: string }) =>
     post('/api/auth/reset-password', body),
+}
+
+/** Read the current staff user from the HttpOnly JWT session endpoint. */
+export function useSession() {
+  const [data, setData] = useState<{ user: Record<string, unknown> } | null>(null)
+  const [isPending, setIsPending] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) return null
+        const result = await response.json()
+        return result?.user ? { user: result.user as Record<string, unknown> } : null
+      })
+      .then((session) => {
+        if (!cancelled) setData(session)
+      })
+      .catch(() => {
+        if (!cancelled) setData(null)
+      })
+      .finally(() => {
+        if (!cancelled) setIsPending(false)
+      })
+    return () => { cancelled = true }
+  }, [])
+
+  return { data, isPending }
 }
