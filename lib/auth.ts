@@ -25,6 +25,7 @@ export type StaffSessionUser = {
   hospitalId: string
   isHospitalAdmin: boolean
   mustChangePassword: boolean
+  isDemo: boolean
 }
 
 export async function signStaffToken(user: {
@@ -36,11 +37,13 @@ export async function signStaffToken(user: {
   hospitalId: string
   isHospitalAdmin: boolean
   authVersion?: number
+  isDemo?: boolean
 }): Promise<string> {
   return new SignJWT({
     email: user.email, name: user.name, role: user.role,
     staffId: user.staffId ?? undefined, hospitalId: user.hospitalId,
     isHospitalAdmin: user.isHospitalAdmin, authVersion: user.authVersion ?? 0,
+    isDemo: user.isDemo === true,
   })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(user.id)
@@ -59,17 +62,25 @@ export async function getStaffUserFromToken(token: string): Promise<StaffSession
       select: {
         id: true, email: true, name: true, role: true, hospitalId: true,
         isHospitalAdmin: true, isActive: true, mustChangePassword: true,
-        authVersion: true, staff: { select: { id: true } },
-        hospital: { select: { isActive: true } },
+        authVersion: true, staff: { select: { id: true, isActive: true } },
+        hospital: { select: { isActive: true, slug: true } },
       },
     })
+    const isDemo = payload.isDemo === true
+    const demoAllowed =
+      process.env.DEMO_LOGIN_ENABLED === 'true' &&
+      user?.email === (process.env.DEMO_LOGIN_EMAIL || 'reception@demo-dental.com').trim().toLowerCase() &&
+      user?.role === 'RECEPTIONIST' &&
+      user?.hospital?.slug === 'demo-dental-clinic' &&
+      user?.staff?.isActive === true
     if (!user || !user.isActive || !user.hospital?.isActive ||
-      !isSingleAdminEmail(user.email) ||
+      (isDemo ? !demoAllowed : !isSingleAdminEmail(user.email)) ||
       (typeof payload.authVersion === 'number' ? payload.authVersion : 0) !== user.authVersion) return null
     return {
       id: user.id, email: user.email, name: user.name, role: user.role,
       staffId: user.staff?.id, hospitalId: user.hospitalId,
       isHospitalAdmin: user.isHospitalAdmin, mustChangePassword: user.mustChangePassword,
+      isDemo,
     }
   } catch { return null }
 }
