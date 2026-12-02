@@ -44,6 +44,7 @@ export async function getAuthenticatedHospital() {
   const authenticatedUser = {
     id: user.id, email: user.email, name: user.name, role: user.role,
     staffId: user.staffId, hospitalId: user.hospitalId, isHospitalAdmin: user.isHospitalAdmin,
+    isDemo: user.isDemo,
   }
   return { error: null, user: authenticatedUser, hospitalId: user.hospitalId }
 }
