@@ -89,6 +89,7 @@ jobs:
           DATABASE_URL: 'mysql://test:test@localhost:3306/dental_test'
           NEXTAUTH_SECRET: 'ci-test-secret-at-least-32-chars-long'
           NEXTAUTH_URL: 'http://localhost:3000'
+          SINGLE_ADMIN_EMAIL: 'admin@demo-dental.com'
 
       # Only chromium — playwright.config.ts narrows the project matrix in CI.
       - name: Install Playwright browsers
@@ -100,6 +101,7 @@ jobs:
           DATABASE_URL: 'mysql://test:test@localhost:3306/dental_test'
           NEXTAUTH_SECRET: 'ci-test-secret-at-least-32-chars-long'
           NEXTAUTH_URL: 'http://localhost:3000'
+          SINGLE_ADMIN_EMAIL: 'admin@demo-dental.com'
           CRON_SECRET: 'ci-cron-secret'
           ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
 
