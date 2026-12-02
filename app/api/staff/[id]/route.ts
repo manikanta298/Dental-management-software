@@ -237,13 +237,12 @@ export async function DELETE(
     await prisma.$transaction([
       prisma.user.update({
         where: { id: staff.userId },
-        data: { isActive: false },
+        data: { isActive: false, authVersion: { increment: 1 } },
       }),
       prisma.staff.update({
         where: { id },
         data: { isActive: false },
       }),
-      prisma.baSession.deleteMany({ where: { userId: staff.userId } }),
     ])
 
     return NextResponse.json({ message: 'Staff member deactivated successfully' })
