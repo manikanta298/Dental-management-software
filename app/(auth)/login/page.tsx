@@ -165,7 +165,7 @@ function LoginForm() {
               {isDemoLoading ? 'Opening demo clinic…' : 'Explore Demo Clinic'}
             </Button>
             <p className="text-center text-xs text-muted-foreground">
-              Read-only access with sample clinic data. Changes are disabled.
+              Read-only demo clinic access. Changes are disabled.
             </p>
           </div>
         )}
