@@ -133,7 +133,7 @@ function LoginForm() {
               <p className="text-sm text-destructive">{errors.password.message}</p>
             )}
           </div>
-          <Button type="submit" className="w-full" disabled={isLoading}>
+          <Button type="submit" className="w-full" disabled={isLoading || isDemoLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {t('submit')}
           </Button>
@@ -163,7 +163,7 @@ function LoginForm() {
         )}
 
         <div className="mt-6 border-t pt-4 text-center text-sm text-muted-foreground">
-          Administrator access only. Public registration is disabled.
+          Administrator sign-in and read-only demo access. Public registration is disabled.
         </div>
 
       </CardContent>
