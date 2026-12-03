@@ -7,7 +7,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
  * Writes made with no actor (scheduled jobs, webhooks, public pages) are logged
  * as the system.
  */
-export type AuditSource = 'web' | 'mobile' | 'patient-portal'
+export type AuditSource = 'web' | 'mobile' | 'demo' | 'patient-portal'
 
 export interface AuditActor {
   userId?: string
