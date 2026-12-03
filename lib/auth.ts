@@ -72,6 +72,8 @@ export async function getStaffUserFromToken(token: string): Promise<StaffSession
       user?.email === (process.env.DEMO_LOGIN_EMAIL || 'reception@demo-dental.com').trim().toLowerCase() &&
       user?.role === 'RECEPTIONIST' &&
       user?.hospital?.slug === 'demo-dental-clinic' &&
+      user?.isHospitalAdmin === false &&
+      user?.mustChangePassword === false &&
       user?.staff?.isActive === true
     if (!user || !user.isActive || !user.hospital?.isActive ||
       (isDemo ? !demoAllowed : !isSingleAdminEmail(user.email)) ||
