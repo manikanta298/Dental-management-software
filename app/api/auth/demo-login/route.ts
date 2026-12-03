@@ -8,6 +8,10 @@ import { clientAddress } from '@/lib/trusted-proxies'
 // This endpoint only grants a short-lived, read-only session to the seeded
 // receptionist in the isolated demo clinic. It never accepts a user ID/email
 // from the browser and is disabled unless explicitly enabled by the operator.
+export async function GET() {
+  return NextResponse.json({ enabled: process.env.DEMO_LOGIN_ENABLED === 'true' })
+}
+
 export async function POST(req: NextRequest) {
   if (process.env.DEMO_LOGIN_ENABLED !== 'true') {
     return NextResponse.json({ error: 'Demo login is not enabled' }, { status: 404 })
