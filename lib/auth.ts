@@ -48,7 +48,7 @@ export async function signStaffToken(user: {
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(user.id)
     .setIssuedAt()
-    .setExpirationTime(STAFF_TOKEN_TTL)
+    .setExpirationTime(user.isDemo ? '1h' : STAFF_TOKEN_TTL)
     .sign(jwtSecret())
 }
 
