@@ -27,9 +27,52 @@ export async function POST(req: NextRequest) {
     }
 
     const email = (process.env.DEMO_LOGIN_EMAIL || 'reception@demo-dental.com').trim().toLowerCase()
-    const user = await prisma.user.findUnique({
-      where: { email },
-      include: { staff: true, hospital: true },
+    // Provision the isolated demo clinic/receptionist on first use. The
+    // configured email is never accepted from the request body.
+    const user = await prisma.$transaction(async (tx) => {
+      const existing = await tx.user.findUnique({
+        where: { email },
+        include: { staff: true, hospital: true },
+      })
+      if (existing) return existing
+
+      const hospital = await tx.hospital.upsert({
+        where: { slug: 'demo-dental-clinic' },
+        update: {},
+        create: {
+          name: 'Demo Dental Clinic',
+          slug: 'demo-dental-clinic',
+          email: 'demo-clinic@demo-dental.com',
+          city: 'Chennai',
+          state: 'Tamil Nadu',
+          isActive: true,
+          onboardingCompleted: true,
+        },
+      })
+
+      return tx.user.create({
+        data: {
+          email,
+          name: 'Demo Receptionist',
+          password: '',
+          role: 'RECEPTIONIST',
+          hospitalId: hospital.id,
+          isActive: true,
+          isHospitalAdmin: false,
+          mustChangePassword: false,
+          staff: {
+            create: {
+              hospitalId: hospital.id,
+              employeeId: 'DEMO-REC-001',
+              firstName: 'Demo',
+              lastName: 'Receptionist',
+              phone: '9000000000',
+              email,
+            },
+          },
+        },
+        include: { staff: true, hospital: true },
+      })
     })
 
     if (
