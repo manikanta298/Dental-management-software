@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { signIn } from '@/lib/auth-client'
 import { useTranslations } from 'next-intl'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -29,6 +29,14 @@ function LoginForm() {
   const tCommon = useTranslations('common')
   const [isLoading, setIsLoading] = useState(false)
   const [isDemoLoading, setIsDemoLoading] = useState(false)
+  const [isDemoEnabled, setIsDemoEnabled] = useState(false)
+
+  useEffect(() => {
+    fetch('/api/auth/demo-login', { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((result) => setIsDemoEnabled(result?.enabled === true))
+      .catch(() => setIsDemoEnabled(false))
+  }, [])
   const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
 
   const {
@@ -139,7 +147,7 @@ function LoginForm() {
           </Button>
         </form>
 
-        {process.env.NEXT_PUBLIC_DEMO_LOGIN_ENABLED === 'true' && (
+        {isDemoEnabled && (
           <div className="mt-4 space-y-2">
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
               <div className="h-px flex-1 bg-border" />
