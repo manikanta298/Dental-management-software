@@ -16,6 +16,7 @@ interface DashboardShellProps {
     name: string
     email: string
     role: string
+    isDemo?: boolean
   }
   hospital?: {
     name: string
@@ -57,8 +58,8 @@ export function DashboardShell({ children, user, hospital }: DashboardShellProps
           </div>
         </div>
       </SidebarProvider>
-      <CommandBar />
-      <ChatWidget />
+      {!user.isDemo && <CommandBar />}
+      {!user.isDemo && <ChatWidget />
       <KeyboardShortcutHelp />
     </AIProvider>
   )
