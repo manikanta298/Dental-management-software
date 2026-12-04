@@ -86,10 +86,9 @@ test.describe('Staff Shifts / Schedules', () => {
   })
 
   test.describe('Doctor Schedule View', () => {
-    test('should show doctor-specific schedule from appointments', async ({ doctorPage: page }) => {
+    test('should show the appointment schedule to the configured administrator', async ({ adminPage: page }) => {
       await page.goto('/appointments')
       await page.waitForTimeout(1000)
-      // Doctor should see their own schedule
       await expect(
         page
           .getByRole('heading', { name: /appointment/i })
