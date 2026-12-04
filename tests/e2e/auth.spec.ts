@@ -189,8 +189,8 @@ test.describe('Public Routes', () => {
     await expect(page.getByRole('heading')).toBeVisible()
   })
 
-  test('should allow access to signup page', async ({ page }) => {
+  test('should redirect signup page to login when public registration is disabled', async ({ page }) => {
     await page.goto('/signup')
-    await expect(page).toHaveURL(/.*signup/)
+    await expect(page).toHaveURL(/.*login/)
   })
 })
