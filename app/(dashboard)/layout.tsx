@@ -42,11 +42,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect('/onboarding')
   }
 
-  const su = session.user as { name?: string; email?: string; role?: string }
+  const su = session.user as { name?: string; email?: string; role?: string; isDemo?: boolean }
   const user = {
     name: su.name || 'User',
     email: su.email || '',
     role: su.role || 'RECEPTIONIST',
+    isDemo: su.isDemo === true,
   }
 
   const hospitalInfo = hospital
