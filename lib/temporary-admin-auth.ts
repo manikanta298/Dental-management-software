@@ -21,7 +21,9 @@ export function verifyTemporaryAdminPassword(password: string): boolean {
   const submitted = Buffer.from(password, 'utf8')
 
   // timingSafeEqual requires equal-sized buffers. Different lengths cannot match.
-  return configured.length > 0 &&
+  return (
+    configured.length > 0 &&
     configured.length === submitted.length &&
     timingSafeEqual(configured, submitted)
+  )
 }
