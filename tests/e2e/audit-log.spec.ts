@@ -33,8 +33,8 @@ test.describe('Audit log', () => {
     expect(data[0].user.name).toBe('Admin User')
   })
 
-  test('is for admins only', async ({ doctorPage: page }) => {
+  test('is unavailable without the configured administrator session', async ({ page }) => {
     const response = await page.request.get('/api/audit-log')
-    expect(response.status()).toBe(403)
+    expect(response.status()).toBe(401)
   })
 })
