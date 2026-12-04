@@ -50,6 +50,43 @@ export async function POST(req: NextRequest) {
         },
       })
 
+      // A few fictional records make the demo useful immediately without
+      // exposing or copying any real clinic's patient information.
+      const patientCount = await tx.patient.count({ where: { hospitalId: hospital.id } })
+      if (patientCount === 0) {
+        await tx.patient.createMany({
+          data: [
+            {
+              hospitalId: hospital.id,
+              patientId: 'DEMO-PAT-001',
+              firstName: 'Aarav',
+              lastName: 'Sharma',
+              phone: '9000000001',
+              city: 'Chennai',
+              state: 'Tamil Nadu',
+            },
+            {
+              hospitalId: hospital.id,
+              patientId: 'DEMO-PAT-002',
+              firstName: 'Ananya',
+              lastName: 'Reddy',
+              phone: '9000000002',
+              city: 'Chennai',
+              state: 'Tamil Nadu',
+            },
+            {
+              hospitalId: hospital.id,
+              patientId: 'DEMO-PAT-003',
+              firstName: 'Vihaan',
+              lastName: 'Patel',
+              phone: '9000000003',
+              city: 'Chennai',
+              state: 'Tamil Nadu',
+            },
+          ],
+        })
+      }
+
       return tx.user.create({
         data: {
           email,
@@ -86,7 +123,7 @@ export async function POST(req: NextRequest) {
       user.hospital.slug !== 'demo-dental-clinic'
     ) {
       return NextResponse.json(
-        { error: 'Demo account is not ready. Run the database seed and try again.' },
+        { error: 'Demo receptionist account is not ready. Check the demo clinic configuration.' },
         { status: 503 }
       )
     }
