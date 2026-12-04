@@ -21,6 +21,7 @@ interface UserMenuProps {
     name: string
     email: string
     role: string
+    isDemo?: boolean
   }
 }
 
@@ -67,15 +68,19 @@ export function UserMenu({ user }: UserMenuProps) {
             </Badge>
           </div>
         </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push('/settings')}>
-          <User className="mr-2 h-4 w-4" />
-          <span>{t('profile')}</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push('/settings')}>
-          <Settings className="mr-2 h-4 w-4" />
-          <span>{t('settings')}</span>
-        </DropdownMenuItem>
+        {!user.isDemo && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => router.push('/settings')}>
+              <User className="mr-2 h-4 w-4" />
+              <span>{t('profile')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => router.push('/settings')}>
+              <Settings className="mr-2 h-4 w-4" />
+              <span>{t('settings')}</span>
+            </DropdownMenuItem>
+          </>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="text-destructive focus:text-destructive"
