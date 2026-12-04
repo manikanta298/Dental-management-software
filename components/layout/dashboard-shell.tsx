@@ -59,7 +59,7 @@ export function DashboardShell({ children, user, hospital }: DashboardShellProps
         </div>
       </SidebarProvider>
       {!user.isDemo && <CommandBar />}
-      {!user.isDemo && <ChatWidget />
+      {!user.isDemo && <ChatWidget />}
       <KeyboardShortcutHelp />
     </AIProvider>
   )
