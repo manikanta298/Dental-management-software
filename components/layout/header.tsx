@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
 import { Menu } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { GlobalSearch } from './global-search'
 import { ThemeToggle } from './theme-toggle'
@@ -26,6 +27,7 @@ interface HeaderProps {
     name: string
     email: string
     role: string
+    isDemo?: boolean
   }
 }
 
@@ -46,6 +48,7 @@ export function Header({ user }: HeaderProps) {
 
       {/* Right side */}
       <div className="flex items-center gap-2">
+        {user.isDemo && <Badge variant="outline">Demo · Read Only</Badge>}
         {/* Theme toggle */}
         <ThemeToggle />
 
