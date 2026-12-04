@@ -13,6 +13,12 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const origin = req.headers.get('origin')
+  const fetchSite = req.headers.get('sec-fetch-site')
+  if ((origin && origin !== req.nextUrl.origin) || fetchSite === 'cross-site') {
+    return NextResponse.json({ error: 'Cross-origin demo login is not allowed' }, { status: 403 })
+  }
+
   if (process.env.DEMO_LOGIN_ENABLED !== 'true') {
     return NextResponse.json({ error: 'Demo login is not enabled' }, { status: 404 })
   }
