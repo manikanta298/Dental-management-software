@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { signStaffToken, STAFF_AUTH_COOKIE } from '@/lib/auth'
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit'
 import { isSingleAdminEmail } from '@/lib/single-admin'
+import { verifyTemporaryAdminPassword } from '@/lib/temporary-admin-auth'
 import { recordSignIn } from '@/lib/audit-log'
 import { clientAddress } from '@/lib/trusted-proxies'
 import { translateError } from '@/lib/i18n/api-messages'
@@ -28,7 +29,19 @@ export async function POST(req: NextRequest) {
       where: { email },
       include: { staff: true, hospital: true },
     })
-    if (!user || !user.isActive || !user.hospital?.isActive || !user.password || !(await bcrypt.compare(parsed.data.password, user.password))) {
+    if (!user || !user.isActive || !user.hospital?.isActive) {
+      return NextResponse.json({ error: await translateError('Invalid credentials') }, { status: 401 })
+    }
+
+    // The temporary password is an environment-only alternative for the
+    // existing allowlisted administrator. It does not update User.password,
+    // create accounts, or change clinic/user permissions. Normal bcrypt
+    // password login remains available so SMTP-based reset can be used later.
+    const [databasePasswordValid, temporaryPasswordValid] = await Promise.all([
+      user.password ? bcrypt.compare(parsed.data.password, user.password) : Promise.resolve(false),
+      Promise.resolve(verifyTemporaryAdminPassword(parsed.data.password)),
+    ])
+    if (!databasePasswordValid && !temporaryPasswordValid) {
       return NextResponse.json({ error: await translateError('Invalid credentials') }, { status: 401 })
     }
 
