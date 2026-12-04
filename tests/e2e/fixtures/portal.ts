@@ -17,7 +17,7 @@ export async function signInPatient(
   const secret = process.env.NEXTAUTH_SECRET
   if (!secret) throw new Error('NEXTAUTH_SECRET must be set for portal tests')
 
-  const session = await (await staff.get('/api/auth/get-session')).json()
+  const session = await (await staff.get('/api/auth/session')).json()
   const { patients } = await (await staff.get('/api/patients?limit=1')).json()
   const patient = patients[0]
 
