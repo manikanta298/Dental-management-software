@@ -22,34 +22,31 @@ const nextConfig = {
   poweredByHeader: false,
   compress: true,
   reactStrictMode: true,
-  // Ignore TypeScript errors in test files during build
   typescript: {
     ignoreBuildErrors: false,
   },
-  // Logging
   logging: {
     fetches: {
       fullUrl: false,
     },
   },
-  // CORS for mobile app
+  // Cross-origin mobile clients authenticate with Bearer tokens. Cookie-based
+  // staff and patient sessions remain same-origin; wildcard origins must not
+  // be combined with Access-Control-Allow-Credentials: true.
   async headers() {
     return [
       {
-        // CORS headers for API routes (mobile app access)
         source: '/api/:path*',
         headers: [
           { key: 'Access-Control-Allow-Origin', value: '*' },
           { key: 'Access-Control-Allow-Methods', value: 'GET, POST, PUT, PATCH, DELETE, OPTIONS' },
           {
             key: 'Access-Control-Allow-Headers',
-            value: 'Content-Type, Authorization, Cookie, X-CSRF-Token',
+            value: 'Content-Type, Authorization, X-CSRF-Token',
           },
-          { key: 'Access-Control-Allow-Credentials', value: 'true' },
         ],
       },
       {
-        // Security headers for all routes
         source: '/(.*)',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
