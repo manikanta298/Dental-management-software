@@ -6,30 +6,38 @@ import { NextRequest } from 'next/server'
 
 const h = vi.hoisted(() => ({
   headers: new Headers(),
-  getSession: vi.fn(),
+  cookieToken: undefined as string | undefined,
+  getStaffUserFromToken: vi.fn(),
+  getServerSession: vi.fn(),
   jwtVerify: vi.fn(),
   userFindUnique: vi.fn(),
   hospitalFindUnique: vi.fn(),
   settingFindMany: vi.fn(),
-  verificationFindFirst: vi.fn(),
+  verificationTokenFindFirst: vi.fn(),
   redirect: vi.fn((to: string) => {
     throw new Error(`REDIRECT ${to}`)
   }),
   compare: vi.fn(),
 }))
 
-vi.mock('next/headers', () => ({ headers: async () => h.headers }))
+vi.mock('next/headers', () => ({
+  headers: async () => h.headers,
+  cookies: async () => ({
+    get: () => (h.cookieToken ? { value: h.cookieToken } : undefined),
+  }),
+}))
 vi.mock('next/navigation', () => ({ redirect: h.redirect }))
 vi.mock('@/lib/auth', () => ({
-  auth: { api: { getSession: h.getSession } },
-  getServerSession: () => h.getSession(),
+  STAFF_AUTH_COOKIE: 'staff-auth-token',
+  getStaffUserFromToken: h.getStaffUserFromToken,
+  getServerSession: h.getServerSession,
 }))
 vi.mock('@/lib/prisma', () => {
   const prisma = {
     user: { findUnique: h.userFindUnique },
     hospital: { findUnique: h.hospitalFindUnique },
     setting: { findMany: h.settingFindMany },
-    baVerification: { findFirst: h.verificationFindFirst },
+    verificationToken: { findFirst: h.verificationTokenFindFirst },
   }
   return { prisma, default: prisma }
 })
@@ -58,6 +66,8 @@ vi.mock('@/lib/rate-limit', () => ({
 vi.mock('@/components/layout/dashboard-shell', () => ({ DashboardShell: () => null }))
 vi.mock('@/components/i18n/clinic-locale-provider', () => ({ ClinicLocaleProvider: () => null }))
 
+process.env.SINGLE_ADMIN_EMAIL = 'a@clinic.test'
+
 const { getAuthenticatedHospital } = await import('@/lib/api-helpers')
 const { POST: mobileToken } = await import('@/app/api/auth/mobile-token/route')
 const { GET: passwordPolicy } = await import('@/app/api/password-policy/route')
@@ -70,14 +80,21 @@ const webSession = {
 beforeEach(() => {
   vi.clearAllMocks()
   h.headers = new Headers()
-  h.getSession.mockResolvedValue(null)
+  h.cookieToken = undefined
+  h.getStaffUserFromToken.mockReset()
+  h.getServerSession.mockResolvedValue(null)
   h.settingFindMany.mockResolvedValue([])
 })
 
 describe('the API', () => {
   it('refuses a web session until the password is changed', async () => {
-    h.getSession.mockResolvedValue(webSession)
-    h.userFindUnique.mockResolvedValue({ mustChangePassword: true })
+    h.cookieToken = 'staff-jwt'
+    h.getStaffUserFromToken.mockResolvedValue({
+      ...webSession.user,
+      isHospitalAdmin: true,
+      mustChangePassword: true,
+      isDemo: false,
+    })
 
     const res = await getAuthenticatedHospital()
 
@@ -87,8 +104,13 @@ describe('the API', () => {
   })
 
   it('lets a web session through once it has been changed', async () => {
-    h.getSession.mockResolvedValue(webSession)
-    h.userFindUnique.mockResolvedValue({ mustChangePassword: false })
+    h.cookieToken = 'staff-jwt'
+    h.getStaffUserFromToken.mockResolvedValue({
+      ...webSession.user,
+      isHospitalAdmin: true,
+      mustChangePassword: false,
+      isDemo: false,
+    })
     const res = await getAuthenticatedHospital()
     expect(res.error).toBeNull()
     expect(res.hospitalId).toBe('h1')
@@ -96,11 +118,11 @@ describe('the API', () => {
 
   it('refuses a mobile token too', async () => {
     h.headers = new Headers({ authorization: 'Bearer a.b.c' })
-    h.jwtVerify.mockResolvedValue({ payload: { sub: 'u1', hospitalId: 'h1' } })
-    h.userFindUnique.mockResolvedValue({
-      isActive: true,
+    h.getStaffUserFromToken.mockResolvedValue({
+      ...webSession.user,
+      isHospitalAdmin: true,
       mustChangePassword: true,
-      hospital: { isActive: true },
+      isDemo: false,
     })
     const res = await getAuthenticatedHospital()
     expect(res.error?.status).toBe(403)
@@ -133,8 +155,9 @@ describe('POST /api/auth/mobile-token', () => {
 
 describe('the dashboard', () => {
   it('sends someone who must change their password to /change-password', async () => {
-    h.getSession.mockResolvedValue(webSession)
-    h.userFindUnique.mockResolvedValue({ mustChangePassword: true })
+    h.getServerSession.mockResolvedValue({
+      user: { ...webSession.user, mustChangePassword: true },
+    })
     await expect(DashboardLayout({ children: null })).rejects.toThrow('REDIRECT /change-password')
     expect(h.hospitalFindUnique).not.toHaveBeenCalled()
   })
@@ -145,7 +168,7 @@ describe('GET /api/password-policy', () => {
     passwordPolicy(new NextRequest(`http://localhost/api/password-policy${query}`))
 
   it('gives a reset link’s clinic rules without signing in', async () => {
-    h.verificationFindFirst.mockResolvedValue({ value: 'u1' })
+    h.verificationTokenFindFirst.mockResolvedValue({ identifier: 'u1' })
     h.userFindUnique.mockResolvedValue({ hospitalId: 'h1', mustChangePassword: false })
     h.settingFindMany.mockResolvedValue([{ key: 'passwordMinLength', value: '12' }])
 
@@ -157,15 +180,16 @@ describe('GET /api/password-policy', () => {
   })
 
   it('says when a reset link has expired or was used', async () => {
-    h.verificationFindFirst.mockResolvedValue(null)
+    h.verificationTokenFindFirst.mockResolvedValue(null)
     const res = await get('?resetToken=old')
     expect(res.status).toBe(404)
     expect(await res.json()).toMatchObject({ code: 'INVALID_TOKEN' })
   })
 
   it('gives a signed-in user their clinic’s rules, even while a change is required', async () => {
-    h.getSession.mockResolvedValue(webSession)
-    h.userFindUnique.mockResolvedValue({ hospitalId: 'h1', mustChangePassword: true })
+    h.getServerSession.mockResolvedValue({
+      user: { ...webSession.user, mustChangePassword: true },
+    })
     const body = await (await get()).json()
     expect(body.mustChangePassword).toBe(true)
     expect(body.passwordPolicy.requireUppercase).toBe(true)
