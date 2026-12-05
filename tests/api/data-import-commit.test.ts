@@ -132,14 +132,22 @@ describe('POST /api/data-import/commit', () => {
 
     expect(res.status).toBe(200)
     expect((await res.json()).imported).toBe(1)
-    expect(prisma.baAccount.create).toHaveBeenCalledWith({
+    expect(prisma.user.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
-        id: 'bacred_imported-user-1',
-        providerId: 'credential',
-        userId: 'imported-user-1',
+        email: 'asha@clinic.test',
         password: 'hashed-password',
+        mustChangePassword: true,
+        role: 'DOCTOR',
       }),
     })
+    const body = await res.json()
+    expect(body.credentials).toEqual([
+      expect.objectContaining({
+        name: 'Asha Rao',
+        email: 'asha@clinic.test',
+        temporaryPassword: expect.any(String),
+      }),
+    ])
   })
 
   describe('imported staff accounts', () => {
