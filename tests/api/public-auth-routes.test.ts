@@ -52,157 +52,18 @@ const validSignup = {
   password: 'secureP@ss123',
 }
 
-// ═════════════════════════════════════════════════════════════════════════════
-// 1. POST /api/public/signup
-// ═════════════════════════════════════════════════════════════════════════════
-
+// Public registration is disabled for this single-admin installation.
 describe('POST /api/public/signup', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('returns 400 for validation errors', async () => {
-    const res = await signupPOST(
-      makeReq('/api/public/signup', 'POST', {
-        hospitalName: 'A', // too short
-        adminName: '',
-        email: 'invalid',
-        phone: '123',
-        password: 'short',
-      })
-    )
+  it('rejects public registration without creating accounts or sending email', async () => {
+    const res = await signupPOST()
     const body = await res.json()
 
-    expect(res.status).toBe(400)
-    expect(body.error).toBe('Validation failed')
-    expect(body.details).toBeDefined()
-  })
-
-  it('returns 400 for missing fields', async () => {
-    const res = await signupPOST(
-      makeReq('/api/public/signup', 'POST', {
-        hospitalName: 'Test',
-      })
-    )
-    expect(res.status).toBe(400)
-  })
-
-  it('returns 409 when email already exists', async () => {
-    vi.mocked(prisma.user.findUnique).mockResolvedValue({
-      id: 'u1',
-      email: 'admin@testdental.com',
-    } as any)
-
-    const res = await signupPOST(makeReq('/api/public/signup', 'POST', validSignup))
-    const body = await res.json()
-
-    expect(res.status).toBe(409)
-    expect(body.error).toContain('already exists')
-  })
-
-  it('creates hospital, user, and staff in transaction', async () => {
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(null)
-
-    const mockTx = {
-      hospital: {
-        create: vi.fn().mockResolvedValue({ id: 'h1', slug: 'test-dental-clinic' }),
-      },
-      user: {
-        create: vi.fn().mockResolvedValue({ id: 'u1', email: 'admin@testdental.com' }),
-      },
-      baAccount: {
-        updateMany: vi.fn().mockResolvedValue({ count: 0 }),
-        create: vi.fn().mockResolvedValue({}),
-      },
-    }
-    vi.mocked(prisma.$transaction).mockImplementation(async (fn) => fn(mockTx as any))
-
-    const res = await signupPOST(makeReq('/api/public/signup', 'POST', validSignup))
-    const body = await res.json()
-
-    expect(res.status).toBe(200)
-    expect(body.success).toBe(true)
-    expect(body.hospitalId).toBe('h1')
-    expect(body.emailSent).toBe(true)
-
-    // The verification email is logged against the new clinic.
-    expect(sendVerificationEmail).toHaveBeenCalledWith(
-      expect.objectContaining({ hospitalId: 'h1' })
-    )
-
-    // Self-hosted clinics are created unlimited (no 3-staff / 100-patient cap)
-    expect(mockTx.hospital.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          name: 'Test Dental Clinic',
-          plan: 'SELF_HOSTED',
-          patientLimit: -1,
-          staffLimit: -1,
-          storageLimitMb: -1,
-          isActive: true,
-        }),
-      })
-    )
-
-    // Verify user created with ADMIN role and staff record
-    expect(mockTx.user.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          email: 'admin@testdental.com',
-          role: 'ADMIN',
-          isHospitalAdmin: true,
-          staff: {
-            create: expect.objectContaining({
-              employeeId: 'EMP001',
-              firstName: 'John',
-            }),
-          },
-        }),
-      })
-    )
-
-    // Better Auth web sign-in reads the credential BaAccount, so the new admin
-    // gets one with the same hash as User.password, in the same transaction.
-    expect(mockTx.baAccount.create).toHaveBeenCalledWith({
-      data: {
-        id: 'bacred_u1',
-        accountId: 'u1',
-        providerId: 'credential',
-        userId: 'u1',
-        password: '$2a$10$hashedpassword',
-      },
-    })
-  })
-
-  it('handles email sending failure gracefully', async () => {
-    vi.mocked(prisma.user.findUnique).mockResolvedValue(null)
-    vi.mocked(sendVerificationEmail).mockResolvedValue(false)
-
-    const mockTx = {
-      hospital: { create: vi.fn().mockResolvedValue({ id: 'h1' }) },
-      user: { create: vi.fn().mockResolvedValue({ id: 'u1' }) },
-      baAccount: {
-        updateMany: vi.fn().mockResolvedValue({ count: 0 }),
-        create: vi.fn().mockResolvedValue({}),
-      },
-    }
-    vi.mocked(prisma.$transaction).mockImplementation(async (fn) => fn(mockTx as any))
-
-    const res = await signupPOST(makeReq('/api/public/signup', 'POST', validSignup))
-    const body = await res.json()
-
-    expect(res.status).toBe(200)
-    expect(body.success).toBe(true)
-    expect(body.emailSent).toBe(false)
-    expect(body.message).toContain('SMTP')
-  })
-
-  it('returns 500 on unexpected error', async () => {
-    vi.mocked(prisma.user.findUnique).mockRejectedValue(new Error('DB down'))
-
-    const res = await signupPOST(makeReq('/api/public/signup', 'POST', validSignup))
-    const body = await res.json()
-
-    expect(res.status).toBe(500)
-    expect(body.error).toContain('error occurred during signup')
+    expect(res.status).toBe(403)
+    expect(body.error).toContain('Public registration is disabled')
+    expect(prisma.$transaction).not.toHaveBeenCalled()
+    expect(sendVerificationEmail).not.toHaveBeenCalled()
   })
 })
 
