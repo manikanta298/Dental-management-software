@@ -131,7 +131,8 @@ describe('POST /api/data-import/commit', () => {
     )
 
     expect(res.status).toBe(200)
-    expect((await res.json()).imported).toBe(1)
+    const body = await res.json()
+    expect(body.imported).toBe(1)
     expect(prisma.user.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         email: 'asha@clinic.test',
@@ -140,7 +141,6 @@ describe('POST /api/data-import/commit', () => {
         role: 'DOCTOR',
       }),
     })
-    const body = await res.json()
     expect(body.credentials).toEqual([
       expect.objectContaining({
         name: 'Asha Rao',
