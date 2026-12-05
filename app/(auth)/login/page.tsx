@@ -33,7 +33,7 @@ function LoginForm() {
 
   useEffect(() => {
     fetch('/api/auth/demo-login', { cache: 'no-store' })
-      .then((response) => response.ok ? response.json() : null)
+      .then((response) => (response.ok ? response.json() : null))
       .then((result) => setIsDemoEnabled(result?.enabled === true))
       .catch(() => setIsDemoEnabled(false))
   }, [])
@@ -173,7 +173,6 @@ function LoginForm() {
         <div className="mt-6 border-t pt-4 text-center text-sm text-muted-foreground">
           Administrator sign-in and read-only demo access. Public registration is disabled.
         </div>
-
       </CardContent>
     </Card>
   )

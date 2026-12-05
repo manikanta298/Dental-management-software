@@ -28,12 +28,7 @@ import { logger } from './logger'
  */
 export const NOT_AUDITED: Readonly<Record<string, string>> = {
   AuditLog: 'the log itself',
-  Account: 'legacy sign-in data',
-  Session: 'legacy sign-in sessions',
   VerificationToken: 'legacy sign-in tokens',
-  BaSession: 'sign-in sessions; a sign-in is logged as LOGIN',
-  BaAccount: 'credentials; a password change shows as a change to User.password',
-  BaVerification: 'one-time sign-in and password reset tokens',
   PatientOTP: 'patient portal one-time codes',
   Notification: 'in-app notifications the app writes',
   SMSLog: 'message delivery log, shown under Communications',

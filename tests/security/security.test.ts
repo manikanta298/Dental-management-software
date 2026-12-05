@@ -118,8 +118,11 @@ describe('Security — Authentication', () => {
 // 4.2 Authorization Tests
 // ---------------------------------------------------------------------------
 
+const mockGetSession = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/auth', () => ({
-  auth: { api: { getSession: vi.fn() } },
+  STAFF_AUTH_COOKIE: 'staff-auth-token',
+  getStaffUserFromToken: async () => (await mockGetSession())?.user ?? null,
+  auth: { api: { getSession: mockGetSession } },
 }))
 
 vi.mock('@/lib/prisma', () => ({
@@ -132,12 +135,10 @@ vi.mock('@/lib/prisma', () => ({
 }))
 
 vi.mock('next/headers', () => ({
-  headers: vi.fn().mockResolvedValue({
-    get: vi.fn().mockReturnValue(null),
-  }),
+  headers: async () => new Headers(),
+  cookies: async () => ({ get: () => ({ value: 'test-jwt' }) }),
 }))
 
-import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import {
   requireRole,
@@ -148,7 +149,6 @@ import {
   checkStaffLimit,
 } from '@/lib/api-helpers'
 
-const mockGetSession = vi.mocked(auth.api.getSession)
 const mockPrisma = vi.mocked(prisma)
 
 describe('Security — Authorization', () => {

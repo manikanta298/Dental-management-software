@@ -14,11 +14,13 @@ async function post(path: string, body: Record<string, unknown> = {}): Promise<A
   })
   const data = await response.json().catch(() => ({}))
   return {
-    error: response.ok ? null : {
-      status: response.status,
-      code: data.code,
-      message: data.error || data.message,
-    },
+    error: response.ok
+      ? null
+      : {
+          status: response.status,
+          code: data.code,
+          message: data.error || data.message,
+        },
     data,
   }
 }
@@ -69,7 +71,9 @@ export function useSession() {
       .finally(() => {
         if (!cancelled) setIsPending(false)
       })
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   return { data, isPending }

@@ -2,5 +2,9 @@
 const configuredAdminEmail = (process.env.SINGLE_ADMIN_EMAIL || '').trim().toLowerCase()
 
 export function isSingleAdminEmail(email: unknown): boolean {
-  return Boolean(configuredAdminEmail) && typeof email === 'string' && email.trim().toLowerCase() === configuredAdminEmail
+  return (
+    Boolean(configuredAdminEmail) &&
+    typeof email === 'string' &&
+    email.trim().toLowerCase() === configuredAdminEmail
+  )
 }

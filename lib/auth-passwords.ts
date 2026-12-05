@@ -10,7 +10,11 @@ export async function createPasswordResetToken(userId: string): Promise<string> 
   const token = randomBytes(32).toString('base64url')
   await prisma.verificationToken.deleteMany({ where: { identifier: userId } })
   await prisma.verificationToken.create({
-    data: { identifier: userId, token: hashPasswordResetToken(token), expires: new Date(Date.now() + 60 * 60 * 1000) },
+    data: {
+      identifier: userId,
+      token: hashPasswordResetToken(token),
+      expires: new Date(Date.now() + 60 * 60 * 1000),
+    },
   })
   return token
 }

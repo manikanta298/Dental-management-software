@@ -12,18 +12,36 @@ export async function POST(req: NextRequest) {
   const parsed = schema.safeParse(await req.json())
   if (!parsed.success) return NextResponse.json({ error: 'Invalid email address' }, { status: 400 })
   const email = parsed.data.email.trim().toLowerCase()
-  const limit = await checkRateLimit(`password-reset:${getClientIp(req)}:${email}`, 3, 60 * 60 * 1000)
+  const limit = await checkRateLimit(
+    `password-reset:${getClientIp(req)}:${email}`,
+    3,
+    60 * 60 * 1000
+  )
   if (!limit.allowed) return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, email: true, name: true, hospitalId: true, isActive: true, hospital: { select: { isActive: true } } },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      hospitalId: true,
+      isActive: true,
+      hospital: { select: { isActive: true } },
+    },
   })
   if (user?.isActive && user.hospital?.isActive && isSingleAdminEmail(user.email)) {
     const token = await createPasswordResetToken(user.id)
-    const base = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin
+    const base =
+      process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin
     const url = new URL('/reset-password', base)
     url.searchParams.set('token', token)
-    await sendPasswordResetEmail({ hospitalId: user.hospitalId, to: user.email, userName: user.name, url: url.toString(), token })
+    await sendPasswordResetEmail({
+      hospitalId: user.hospitalId,
+      to: user.email,
+      userName: user.name,
+      url: url.toString(),
+      token,
+    })
   }
   return NextResponse.json({ success: true })
 }

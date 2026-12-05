@@ -49,11 +49,12 @@ test.describe('Authentication', () => {
 
   test('should not expose public registration', async ({ page }) => {
     await page.goto('/login')
-    await expect(page.getByRole('link', { name: /sign up|register|create account/i })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: /sign up|register|create account/i })).toHaveCount(
+      0
+    )
     await page.goto('/signup')
     await expect(page).toHaveURL(/.*login/)
   })
-
 
   test('should have link to pricing page', async ({ page }) => {
     await page.goto('/login')
@@ -189,7 +190,9 @@ test.describe('Public Routes', () => {
     await expect(page.getByRole('heading')).toBeVisible()
   })
 
-  test('should redirect signup page to login when public registration is disabled', async ({ page }) => {
+  test('should redirect signup page to login when public registration is disabled', async ({
+    page,
+  }) => {
     await page.goto('/signup')
     await expect(page).toHaveURL(/.*login/)
   })

@@ -98,7 +98,7 @@ describe('POST /api/data-import/commit', () => {
     )
   })
 
-  it('gives imported staff a Better Auth credential matching User.password', async () => {
+  it('stores imported staff passwords for JWT authentication', async () => {
     ;(prisma.dataImportJob.findFirst as any).mockResolvedValue({
       id: 'job-staff',
       hospitalId: 'hospital-1',
@@ -131,15 +131,23 @@ describe('POST /api/data-import/commit', () => {
     )
 
     expect(res.status).toBe(200)
-    expect((await res.json()).imported).toBe(1)
-    expect(prisma.baAccount.create).toHaveBeenCalledWith({
+    const body = await res.json()
+    expect(body.imported).toBe(1)
+    expect(prisma.user.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
-        id: 'bacred_imported-user-1',
-        providerId: 'credential',
-        userId: 'imported-user-1',
+        email: 'asha@clinic.test',
         password: 'hashed-password',
+        mustChangePassword: true,
+        role: 'RECEPTIONIST',
       }),
     })
+    expect(body.credentials).toEqual([
+      expect.objectContaining({
+        name: 'Asha Rao',
+        email: 'asha@clinic.test',
+        temporaryPassword: expect.any(String),
+      }),
+    ])
   })
 
   describe('imported staff accounts', () => {

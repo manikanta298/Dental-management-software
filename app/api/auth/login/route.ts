@@ -30,11 +30,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const limit = await checkRateLimit(
-      `staff-login:${getClientIp(req)}:${email}`,
-      5,
-      5 * 60 * 1000
-    )
+    const limit = await checkRateLimit(`staff-login:${getClientIp(req)}:${email}`, 5, 5 * 60 * 1000)
     if (!limit.allowed) {
       return NextResponse.json(
         { error: await translateError('Too many attempts. Please try again later.') },
@@ -58,9 +54,7 @@ export async function POST(req: NextRequest) {
     // create accounts, or change clinic/user permissions. Normal bcrypt
     // password login remains available so SMTP-based reset can be used later.
     const [databasePasswordValid, temporaryPasswordValid] = await Promise.all([
-      user.password
-        ? bcrypt.compare(parsed.data.password, user.password)
-        : Promise.resolve(false),
+      user.password ? bcrypt.compare(parsed.data.password, user.password) : Promise.resolve(false),
       Promise.resolve(verifyTemporaryAdminPassword(parsed.data.password)),
     ])
     if (!databasePasswordValid && !temporaryPasswordValid) {

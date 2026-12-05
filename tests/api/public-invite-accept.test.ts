@@ -61,15 +61,14 @@ describe('POST /api/public/invite/accept', () => {
     expect(body.success).toBe(true)
     expect(body.hospitalName).toBe('Test Clinic')
 
-    // The invited user can sign in on the web: their Better Auth credential is
-    // created with the same hash written to User.password.
-    const userPassword = (prisma.user.create as any).mock.calls[0][0].data.password
-    expect(prisma.baAccount.create).toHaveBeenCalledWith({
+    // The JWT-based authentication flow reads the hash from User.password.
+    expect(prisma.user.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
-        id: 'bacred_user-new',
-        providerId: 'credential',
-        userId: 'user-new',
-        password: userPassword,
+        email: 'jane@example.com',
+        password: 'hashed-password',
+        role: 'DOCTOR',
+        hospitalId: 'hospital-1',
+        phone: '9876543210',
       }),
     })
   })
