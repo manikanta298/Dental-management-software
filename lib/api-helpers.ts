@@ -10,7 +10,10 @@ import { clientAddress } from './trusted-proxies'
 export const PASSWORD_CHANGE_REQUIRED = 'PASSWORD_CHANGE_REQUIRED'
 async function passwordChangeRequired() {
   return NextResponse.json(
-    { error: await translateError('Choose a new password before continuing.'), code: PASSWORD_CHANGE_REQUIRED },
+    {
+      error: await translateError('Choose a new password before continuing.'),
+      code: PASSWORD_CHANGE_REQUIRED,
+    },
     { status: 403 }
   )
 }
@@ -42,8 +45,13 @@ export async function getAuthenticatedHospital() {
   const source = cookieToken ? 'web' : 'mobile'
   Object.assign(actor, { userId: user.id, hospitalId: user.hospitalId, source })
   const authenticatedUser = {
-    id: user.id, email: user.email, name: user.name, role: user.role,
-    staffId: user.staffId, hospitalId: user.hospitalId, isHospitalAdmin: user.isHospitalAdmin,
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    staffId: user.staffId,
+    hospitalId: user.hospitalId,
+    isHospitalAdmin: user.isHospitalAdmin,
     isDemo: user.isDemo,
   }
   return { error: null, user: authenticatedUser, hospitalId: user.hospitalId }

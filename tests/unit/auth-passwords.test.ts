@@ -3,7 +3,11 @@ const db = vi.hoisted(() => ({
   verificationToken: { create: vi.fn(), deleteMany: vi.fn(), findFirst: vi.fn() },
 }))
 vi.mock('@/lib/prisma', () => ({ prisma: db, default: db }))
-import { createPasswordResetToken, hashPasswordResetToken, userIdForResetToken } from '@/lib/auth-passwords'
+import {
+  createPasswordResetToken,
+  hashPasswordResetToken,
+  userIdForResetToken,
+} from '@/lib/auth-passwords'
 
 beforeEach(() => vi.clearAllMocks())
 

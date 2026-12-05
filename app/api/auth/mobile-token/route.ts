@@ -35,7 +35,10 @@ export async function POST(req: NextRequest) {
 
     const { email, password } = validated.data
     if (!isSingleAdminEmail(email)) {
-      return NextResponse.json({ error: await translateError('Invalid credentials') }, { status: 401 })
+      return NextResponse.json(
+        { error: await translateError('Invalid credentials') },
+        { status: 401 }
+      )
     }
 
     const limit = await checkRateLimit(
