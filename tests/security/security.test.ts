@@ -139,7 +139,6 @@ vi.mock('next/headers', () => ({
   cookies: async () => ({ get: () => ({ value: 'test-jwt' }) }),
 }))
 
-import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import {
   requireRole,
