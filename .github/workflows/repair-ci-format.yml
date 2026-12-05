@@ -47,6 +47,8 @@ jobs:
         run: npx tsc --noEmit -p tsconfig.json
 
       - name: Commit formatting and safe lint fixes
+        env:
+          HUSKY: '0'
         run: |
           if git diff --quiet; then
             echo "No formatter or ESLint autofix changes."
