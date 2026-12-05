@@ -6,9 +6,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextResponse } from 'next/server'
 
-// Mock auth module (Better Auth: web session via auth.api.getSession)
+// Adapt the current JWT resolver to the existing role fixtures.
+const mockGetSession = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/auth', () => ({
-  auth: { api: { getSession: vi.fn() } },
+  STAFF_AUTH_COOKIE: 'staff-auth-token',
+  getStaffUserFromToken: async () => (await mockGetSession())?.user ?? null,
+  auth: { api: { getSession: mockGetSession } },
+}))
+vi.mock('next/headers', () => ({
+  headers: async () => new Headers(),
+  cookies: async () => ({ get: () => ({ value: 'test-jwt' }) }),
 }))
 
 vi.mock('@/lib/prisma', () => ({
@@ -31,7 +38,6 @@ import {
   generateToken,
 } from '@/lib/api-helpers'
 
-const mockGetSession = vi.mocked(auth.api.getSession)
 const mockPrisma = vi.mocked(prisma)
 
 describe('RBAC - Role-Based Access Control', () => {
