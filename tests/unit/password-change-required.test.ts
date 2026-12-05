@@ -158,6 +158,7 @@ describe('the dashboard', () => {
     h.getServerSession.mockResolvedValue({
       user: { ...webSession.user, mustChangePassword: true },
     })
+    h.userFindUnique.mockResolvedValue({ mustChangePassword: true })
     await expect(DashboardLayout({ children: null })).rejects.toThrow('REDIRECT /change-password')
     expect(h.hospitalFindUnique).not.toHaveBeenCalled()
   })
@@ -190,6 +191,7 @@ describe('GET /api/password-policy', () => {
     h.getServerSession.mockResolvedValue({
       user: { ...webSession.user, mustChangePassword: true },
     })
+    h.userFindUnique.mockResolvedValue({ hospitalId: 'h1', mustChangePassword: true })
     const body = await (await get()).json()
     expect(body.mustChangePassword).toBe(true)
     expect(body.passwordPolicy.requireUppercase).toBe(true)
