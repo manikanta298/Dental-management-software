@@ -1,39 +1,49 @@
 // @ts-nocheck
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-// Mock NextResponse
 const mockRedirect = vi.fn()
 const mockNext = vi.fn().mockReturnValue({ type: 'next' })
+const mockGetStaffUserFromToken = vi.hoisted(() => vi.fn())
 
 vi.mock('next/server', () => ({
   NextResponse: {
     redirect: (...args: any[]) => mockRedirect(...args),
     next: () => mockNext(),
+    json: vi.fn(),
   },
 }))
 
-// Better Auth's optimistic cookie check: logged in iff a session cookie is present.
-vi.mock('better-auth/cookies', () => ({
-  getSessionCookie: (req: any) =>
-    req.headers.get('cookie')?.includes('session') ? 'session-token' : null,
+vi.mock('@/lib/auth', () => ({
+  STAFF_AUTH_COOKIE: 'staff-auth-token',
+  getStaffUserFromToken: mockGetStaffUserFromToken,
 }))
 
-// The session (and role) for role-gated prefixes is read in-process.
-const mockGetSession = vi.hoisted(() => vi.fn())
-vi.mock('@/lib/auth', () => ({ auth: { api: { getSession: mockGetSession } } }))
+import proxy, { config } from '@/proxy'
 
-import middleware, { config } from '@/proxy'
-
-// Build a request. `loggedIn` controls the session cookie; `role` is what the
-// mocked auth.api.getSession returns for role-gated prefixes.
 function makeRequest(pathname: string, { loggedIn = false, role = 'ADMIN' } = {}) {
   const url = new URL(`http://localhost:3000${pathname}`)
-  mockGetSession.mockResolvedValue(loggedIn ? { user: { role } } : null)
+  mockGetStaffUserFromToken.mockResolvedValue(
+    loggedIn
+      ? {
+          id: 'user-1',
+          email: 'admin@example.test',
+          name: 'Admin',
+          role,
+          hospitalId: 'hospital-1',
+          isHospitalAdmin: true,
+          mustChangePassword: false,
+          isDemo: false,
+        }
+      : null
+  )
+
   return {
     nextUrl: url,
     url: url.toString(),
-    headers: {
-      get: (h: string) => (h === 'cookie' ? (loggedIn ? 'better-auth.session=abc' : '') : null),
+    method: 'GET',
+    cookies: {
+      get: (name: string) =>
+        name === 'staff-auth-token' && loggedIn ? { value: 'session-token' } : undefined,
     },
   }
 }
@@ -45,7 +55,6 @@ describe('proxy', () => {
     mockNext.mockReturnValue({ type: 'next' })
   })
 
-  // Public routes
   for (const route of [
     '/login',
     '/signup',
@@ -55,150 +64,147 @@ describe('proxy', () => {
     '/',
   ]) {
     it(`allows access to ${route} without auth`, async () => {
-      await middleware(makeRequest(route, { loggedIn: false }))
+      await proxy(makeRequest(route))
       expect(mockNext).toHaveBeenCalled()
     })
   }
 
-  // API routes pass through
   it('allows all API routes through', async () => {
-    await middleware(makeRequest('/api/patients', { loggedIn: false }))
+    await proxy(makeRequest('/api/patients'))
     expect(mockNext).toHaveBeenCalled()
     expect(mockRedirect).not.toHaveBeenCalled()
+    expect(mockGetStaffUserFromToken).not.toHaveBeenCalled()
   })
 
   it('allows /api/auth routes through', async () => {
-    await middleware(makeRequest('/api/auth/signin', { loggedIn: false }))
+    await proxy(makeRequest('/api/auth/signin'))
     expect(mockNext).toHaveBeenCalled()
   })
 
   it('allows /api/public routes through', async () => {
-    await middleware(makeRequest('/api/public/signup', { loggedIn: false }))
+    await proxy(makeRequest('/api/public/signup'))
     expect(mockNext).toHaveBeenCalled()
   })
 
-  // Logged-in user redirect from public pages
   it('redirects logged-in user from /login to /dashboard', async () => {
-    await middleware(makeRequest('/login', { loggedIn: true }))
+    await proxy(makeRequest('/login', { loggedIn: true }))
     expect(mockRedirect).toHaveBeenCalled()
     expect(mockRedirect.mock.calls[0][0].pathname).toBe('/dashboard')
   })
 
   it('redirects logged-in user from /signup to /dashboard', async () => {
-    await middleware(makeRequest('/signup', { loggedIn: true }))
-    expect(mockRedirect).toHaveBeenCalled()
+    await proxy(makeRequest('/signup', { loggedIn: true }))
+    expect(mockRedirect.mock.calls[0][0].pathname).toBe('/dashboard')
   })
 
   it('redirects logged-in user from / to /dashboard', async () => {
-    await middleware(makeRequest('/', { loggedIn: true }))
-    expect(mockRedirect).toHaveBeenCalled()
+    await proxy(makeRequest('/', { loggedIn: true }))
+    expect(mockRedirect.mock.calls[0][0].pathname).toBe('/dashboard')
   })
 
-  // Unauthenticated redirect to login
   it('redirects unauthenticated user from /dashboard to /login', async () => {
-    await middleware(makeRequest('/dashboard', { loggedIn: false }))
-    expect(mockRedirect).toHaveBeenCalled()
+    await proxy(makeRequest('/dashboard'))
     expect(mockRedirect.mock.calls[0][0].pathname).toBe('/login')
   })
 
   it('includes callbackUrl when redirecting to login', async () => {
-    await middleware(makeRequest('/patients', { loggedIn: false }))
-    expect(mockRedirect).toHaveBeenCalled()
+    await proxy(makeRequest('/patients'))
     expect(mockRedirect.mock.calls[0][0].searchParams.get('callbackUrl')).toBe('/patients')
   })
 
-  // Role-based access (role comes from the mocked auth.api.getSession)
   it('allows ADMIN to access /settings', async () => {
-    await middleware(makeRequest('/settings', { loggedIn: true, role: 'ADMIN' }))
+    await proxy(makeRequest('/settings', { loggedIn: true, role: 'ADMIN' }))
     expect(mockNext).toHaveBeenCalled()
     expect(mockRedirect).not.toHaveBeenCalled()
   })
 
   it('redirects DOCTOR from /settings to /dashboard', async () => {
-    await middleware(makeRequest('/settings', { loggedIn: true, role: 'DOCTOR' }))
-    expect(mockRedirect).toHaveBeenCalled()
+    await proxy(makeRequest('/settings', { loggedIn: true, role: 'DOCTOR' }))
+    expect(mockRedirect.mock.calls[0][0].pathname).toBe('/dashboard')
   })
 
   it('allows DOCTOR to access /treatments', async () => {
-    await middleware(makeRequest('/treatments', { loggedIn: true, role: 'DOCTOR' }))
+    await proxy(makeRequest('/treatments', { loggedIn: true, role: 'DOCTOR' }))
     expect(mockNext).toHaveBeenCalled()
   })
 
   it('redirects RECEPTIONIST from /treatments to /dashboard', async () => {
-    await middleware(makeRequest('/treatments', { loggedIn: true, role: 'RECEPTIONIST' }))
-    expect(mockRedirect).toHaveBeenCalled()
+    await proxy(makeRequest('/treatments', { loggedIn: true, role: 'RECEPTIONIST' }))
+    expect(mockRedirect.mock.calls[0][0].pathname).toBe('/dashboard')
   })
 
   it('allows RECEPTIONIST to access /billing', async () => {
-    await middleware(makeRequest('/billing', { loggedIn: true, role: 'RECEPTIONIST' }))
+    await proxy(makeRequest('/billing', { loggedIn: true, role: 'RECEPTIONIST' }))
     expect(mockNext).toHaveBeenCalled()
   })
 
   it('allows LAB_TECH to access /lab', async () => {
-    await middleware(makeRequest('/lab', { loggedIn: true, role: 'LAB_TECH' }))
+    await proxy(makeRequest('/lab', { loggedIn: true, role: 'LAB_TECH' }))
     expect(mockNext).toHaveBeenCalled()
   })
 
   it('redirects RECEPTIONIST from /lab to /dashboard', async () => {
-    await middleware(makeRequest('/lab', { loggedIn: true, role: 'RECEPTIONIST' }))
-    expect(mockRedirect).toHaveBeenCalled()
+    await proxy(makeRequest('/lab', { loggedIn: true, role: 'RECEPTIONIST' }))
+    expect(mockRedirect.mock.calls[0][0].pathname).toBe('/dashboard')
   })
 
   it('redirects DOCTOR from /staff to /dashboard', async () => {
-    await middleware(makeRequest('/staff', { loggedIn: true, role: 'DOCTOR' }))
-    expect(mockRedirect).toHaveBeenCalled()
+    await proxy(makeRequest('/staff', { loggedIn: true, role: 'DOCTOR' }))
+    expect(mockRedirect.mock.calls[0][0].pathname).toBe('/dashboard')
   })
 
   it('redirects DOCTOR from /inventory to /dashboard', async () => {
-    await middleware(makeRequest('/inventory', { loggedIn: true, role: 'DOCTOR' }))
-    expect(mockRedirect).toHaveBeenCalled()
+    await proxy(makeRequest('/inventory', { loggedIn: true, role: 'DOCTOR' }))
+    expect(mockRedirect.mock.calls[0][0].pathname).toBe('/dashboard')
   })
 
-  // Onboarding and dashboard are allowed for any authenticated role.
   it('allows authenticated user to access /onboarding', async () => {
-    await middleware(makeRequest('/onboarding', { loggedIn: true, role: 'ADMIN' }))
+    await proxy(makeRequest('/onboarding', { loggedIn: true }))
     expect(mockNext).toHaveBeenCalled()
   })
 
-  it('allows any authenticated user to access /dashboard', async () => {
+  it('allows every authenticated role to access /dashboard', async () => {
     for (const role of ['ADMIN', 'DOCTOR', 'RECEPTIONIST', 'ACCOUNTANT', 'LAB_TECH']) {
       vi.clearAllMocks()
       mockNext.mockReturnValue({ type: 'next' })
-      await middleware(makeRequest('/dashboard', { loggedIn: true, role }))
+      await proxy(makeRequest('/dashboard', { loggedIn: true, role }))
       expect(mockNext).toHaveBeenCalled()
     }
   })
 
   it('redirects RECEPTIONIST from /reports to /dashboard', async () => {
-    await middleware(makeRequest('/reports', { loggedIn: true, role: 'RECEPTIONIST' }))
-    expect(mockRedirect).toHaveBeenCalled()
+    await proxy(makeRequest('/reports', { loggedIn: true, role: 'RECEPTIONIST' }))
+    expect(mockRedirect.mock.calls[0][0].pathname).toBe('/dashboard')
   })
 })
 
-describe('middleware config', () => {
-  // Fail closed: a session cookie without a readable session/role must not
-  // reach a role-gated area.
-  it('redirects to /dashboard when the session cannot be read (stale cookie)', async () => {
+describe('proxy stale JWT handling', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockRedirect.mockImplementation((url) => ({ type: 'redirect', url }))
+    mockNext.mockReturnValue({ type: 'next' })
+  })
+
+  it('redirects to login when the cookie token no longer resolves to a user', async () => {
     const req = makeRequest('/settings', { loggedIn: true })
-    mockGetSession.mockResolvedValue(null)
-    await middleware(req)
-    expect(mockRedirect).toHaveBeenCalled()
-    expect(mockRedirect.mock.calls[0][0].pathname).toBe('/dashboard')
+    mockGetStaffUserFromToken.mockResolvedValue(null)
+    await proxy(req)
+    expect(mockRedirect.mock.calls[0][0].pathname).toBe('/login')
     expect(mockNext).not.toHaveBeenCalled()
   })
 
-  it('redirects to /dashboard when reading the session throws', async () => {
+  it('redirects to login when token verification cannot resolve a user', async () => {
     const req = makeRequest('/staff', { loggedIn: true })
-    mockGetSession.mockRejectedValue(new Error('db down'))
-    await middleware(req)
-    expect(mockRedirect.mock.calls[0][0].pathname).toBe('/dashboard')
+    mockGetStaffUserFromToken.mockResolvedValue(null)
+    await proxy(req)
+    expect(mockRedirect.mock.calls[0][0].pathname).toBe('/login')
     expect(mockNext).not.toHaveBeenCalled()
   })
 
-  it('reads the session in-process from the request headers', async () => {
+  it('resolves the user from the staff JWT cookie', async () => {
     const req = makeRequest('/settings', { loggedIn: true, role: 'ADMIN' })
-    await middleware(req)
-    expect(mockGetSession).toHaveBeenCalledWith({ headers: req.headers })
+    await proxy(req)
+    expect(mockGetStaffUserFromToken).toHaveBeenCalledWith('session-token')
     expect(mockNext).toHaveBeenCalled()
   })
 
