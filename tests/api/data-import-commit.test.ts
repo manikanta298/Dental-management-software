@@ -98,7 +98,7 @@ describe('POST /api/data-import/commit', () => {
     )
   })
 
-  it('gives imported staff a Better Auth credential matching User.password', async () => {
+  it('stores imported staff passwords for JWT authentication', async () => {
     ;(prisma.dataImportJob.findFirst as any).mockResolvedValue({
       id: 'job-staff',
       hospitalId: 'hospital-1',
@@ -138,7 +138,7 @@ describe('POST /api/data-import/commit', () => {
         email: 'asha@clinic.test',
         password: 'hashed-password',
         mustChangePassword: true,
-        role: 'DOCTOR',
+        role: 'RECEPTIONIST',
       }),
     })
     expect(body.credentials).toEqual([
