@@ -2,8 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 import prisma from '@/tests/__mocks__/prisma'
 
-// An admin resetting a staff member's password must change it for web sign-in
-// too (Better Auth's credential BaAccount), not only on User.password.
+// Staff authentication uses JWTs; password changes and deactivation revoke old tokens by incrementing authVersion.
 
 const mockAuth = vi.hoisted(() => ({ requireAuthAndRole: vi.fn() }))
 
@@ -44,10 +43,9 @@ describe('PATCH /api/staff/[id] — password reset', () => {
     })
     ;(prisma.user.update as any).mockResolvedValue({})
     ;(prisma.staff.update as any).mockResolvedValue({ id: 'staff-1' })
-    ;(prisma.baAccount.updateMany as any).mockResolvedValue({ count: 1 })
   })
 
-  it('writes the new hash to User.password and the Better Auth credential', async () => {
+  it('writes the new hash and invalidates existing JWTs', async () => {
     const res = await patch({ newPassword: 'NewSecret123!' })
 
     expect(res.status).toBe(200)
@@ -55,37 +53,51 @@ describe('PATCH /api/staff/[id] — password reset', () => {
       where: { id: 'user-9' },
       data: expect.objectContaining({ password: '$2b$10$reset-hash' }),
     })
-    expect(prisma.baAccount.updateMany).toHaveBeenCalledWith({
-      where: { userId: 'user-9', providerId: 'credential' },
-      data: { password: '$2b$10$reset-hash' },
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-9' },
+      data: expect.objectContaining({
+        password: '$2b$10$reset-hash',
+        mustChangePassword: true,
+        authVersion: { increment: 1 },
+      }),
     })
   })
 
-  it('leaves the credential alone when the password is not being changed', async () => {
+  it('updates profile access without revoking tokens when password is unchanged', async () => {
     const res = await patch({ role: 'DOCTOR' })
 
     expect(res.status).toBe(200)
     expect(prisma.user.update).toHaveBeenCalled()
-    expect(prisma.baAccount.updateMany).not.toHaveBeenCalled()
-    expect(prisma.baAccount.create).not.toHaveBeenCalled()
-    expect(prisma.baSession.deleteMany).not.toHaveBeenCalled()
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-9' },
+      data: { role: 'DOCTOR' },
+    })
   })
 
-  it('ends the user’s web sessions on a password reset', async () => {
+  it('increments authVersion on a password reset', async () => {
     await patch({ newPassword: 'NewSecret123!' })
-    expect(prisma.baSession.deleteMany).toHaveBeenCalledWith({ where: { userId: 'user-9' } })
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-9' },
+      data: expect.objectContaining({ authVersion: { increment: 1 } }),
+    })
   })
 
-  it('ends the user’s web sessions when they are deactivated', async () => {
+  it('increments authVersion when a user is deactivated', async () => {
     const res = await patch({ isActive: false })
 
     expect(res.status).toBe(200)
-    expect(prisma.baSession.deleteMany).toHaveBeenCalledWith({ where: { userId: 'user-9' } })
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-9' },
+      data: expect.objectContaining({ isActive: false, authVersion: { increment: 1 } }),
+    })
   })
 
-  it('keeps sessions when a user is reactivated', async () => {
+  it('does not revoke JWTs when a user is reactivated', async () => {
     await patch({ isActive: true })
-    expect(prisma.baSession.deleteMany).not.toHaveBeenCalled()
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-9' },
+      data: { isActive: true },
+    })
   })
 
   it('makes the person choose their own password at next sign-in', async () => {
@@ -120,7 +132,6 @@ describe('PATCH /api/staff/[id] — password reset', () => {
       code: 'PASSWORD_POLICY',
     })
     expect(prisma.user.update).not.toHaveBeenCalled()
-    expect(prisma.baAccount.updateMany).not.toHaveBeenCalled()
   })
 })
 
@@ -141,7 +152,7 @@ describe('DELETE /api/staff/[id] — deactivation', () => {
     })
   })
 
-  it('deactivates the user and ends their web sessions in one transaction', async () => {
+  it('deactivates the user and increments authVersion in one transaction', async () => {
     // DELETE uses the array form of $transaction.
     ;(prisma.$transaction as any).mockImplementationOnce((ops: Promise<unknown>[]) =>
       Promise.all(ops)
@@ -153,7 +164,14 @@ describe('DELETE /api/staff/[id] — deactivation', () => {
     )
 
     expect(res.status).toBe(200)
-    expect(prisma.baSession.deleteMany).toHaveBeenCalledWith({ where: { userId: 'user-9' } })
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-9' },
+      data: { isActive: false, authVersion: { increment: 1 } },
+    })
+    expect(prisma.staff.update).toHaveBeenCalledWith({
+      where: { id: 'staff-1' },
+      data: { isActive: false },
+    })
     expect(prisma.$transaction).toHaveBeenCalled()
   })
 })
