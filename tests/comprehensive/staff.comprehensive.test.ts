@@ -258,7 +258,6 @@ describe('Staff API - Comprehensive Tests', () => {
       mockPrisma.$transaction.mockImplementation(async (callback: any) =>
         callback({
           user: { create: userCreate },
-          baAccount: mockTxBaAccount,
           staff: { create: vi.fn().mockResolvedValue({ id: 'new-staff-id' }) },
         })
       )
