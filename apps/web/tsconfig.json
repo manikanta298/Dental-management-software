@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["../../*"],
+      "next/link": ["./src/shims/next-link.tsx"],
+      "next/navigation": ["./src/shims/next-navigation.ts"],
+      "next/dynamic": ["./src/shims/next-dynamic.tsx"],
+      "next-intl": ["./src/shims/next-intl.ts"]
+    },
+    "plugins": []
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "../../components/**/*",
+    "../../hooks/**/*",
+    "../../lib/**/*",
+    "../../messages/*.json"
+  ],
+  "exclude": ["../../lib/generated/**/node_modules"]
+}

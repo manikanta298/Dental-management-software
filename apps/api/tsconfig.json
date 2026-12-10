@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": { "@/*": ["../../*"] },
+    "plugins": []
+  },
+  "include": ["src/**/*.ts", "../../lib/**/*.ts", "../../next-env.d.ts"]
+}

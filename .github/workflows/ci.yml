@@ -1,0 +1,212 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  # Deliberately unfiltered by base branch. With a `branches:` filter here, a
+  # stacked pull request (one targeting another feature branch rather than
+  # main) gets no checks at all — and a required status check that never runs
+  # cannot gate anything.
+  pull_request:
+  # So release.yml can run exactly these checks before publishing an image,
+  # rather than keeping a second copy of them that drifts.
+  workflow_call:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-type-check:
+    name: Lint & Type Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        working-directory: .
+        run: npm ci
+
+      - name: Generate Prisma client
+        working-directory: .
+        run: npx prisma generate
+
+      - name: Type check
+        working-directory: .
+        run: npx tsc --noEmit
+
+      - name: Lint
+        working-directory: .
+        run: npx eslint .
+
+      # The pre-commit hook formats staged files, so this only fires for commits
+      # made with the hook bypassed or absent. It is here because the cost of
+      # letting formatting drift is paid by whoever touches the file next: their
+      # diff arrives full of reformatting they did not write.
+      - name: Format check
+        working-directory: .
+        run: npx prettier --check .
+
+  # Proves the committed migrations build the schema schema.prisma describes,
+  # on a real PostgreSQL. `migrate deploy` is exactly what production runs on
+  # every deploy (the compose `migrate` service), so a broken or missing
+  # migration fails here rather than on a clinic's server. The drift check
+  # fails the build when someone edits schema.prisma without committing the
+  # migration for it.
+  migrations:
+    name: Database Migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: dental_test
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U test -d dental_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      DATABASE_URL: 'postgresql://test:test@localhost:5432/dental_test'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply migrations
+        run: npx prisma migrate deploy
+
+      - name: Check schema.prisma has no uncommitted changes
+        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+
+  # The deployable app: Express API + Vite web app. Both generated route tables
+  # must match their folders, both must build, and the API bundle must contain
+  # no Next.js imports.
+  app-build:
+    name: App Build (API + Web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Route tables are up to date
+        run: |
+          npm run api:routes
+          npm run web:routes
+          git diff --exit-code apps/api/src/routes.generated.ts apps/web/src/routes.generated.tsx
+
+      - name: Type check (API)
+        run: npm run api:typecheck
+
+      - name: Type check (web)
+        run: npm run web:typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: API bundle contains no Next.js imports
+        run: '! grep -E ''from "(next/headers|next/server|next-intl/server)"'' apps/api/dist/server.mjs'
+
+      - name: Server code did not reach the browser bundle
+        run: "! grep -lE 'PrismaClient|NEXTAUTH_SECRET|ENCRYPTION_KEY' apps/web/dist/assets/*.js"
+
+  unit-tests:
+    name: Unit & Integration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: lint-and-type-check
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        working-directory: .
+        run: npm ci
+
+      - name: Generate Prisma client
+        working-directory: .
+        run: npx prisma generate
+
+      - name: Run Vitest
+        working-directory: .
+        run: npx vitest run --reporter=verbose --coverage
+        env:
+          DATABASE_URL: 'postgresql://test:test@localhost:5432/dental_test'
+          NEXTAUTH_SECRET: 'ci-test-secret-at-least-32-chars-long'
+          NEXTAUTH_URL: 'http://localhost:3000'
+          CRON_SECRET: 'ci-cron-secret'
+          ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 7
+
+  build:
+    name: Production Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: lint-and-type-check
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        working-directory: .
+        run: npm ci
+
+      - name: Generate Prisma client
+        working-directory: .
+        run: npx prisma generate
+
+      - name: Build
+        working-directory: .
+        run: npm run build
+        env:
+          DATABASE_URL: 'postgresql://test:test@localhost:5432/dental_test'
+          NEXTAUTH_SECRET: 'ci-test-secret-at-least-32-chars-long'
+          NEXTAUTH_URL: 'http://localhost:3000'

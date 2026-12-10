@@ -1,0 +1,4 @@
+/* next/font/google Inter on <body>, self-hosted through @fontsource-variable/inter. */
+body {
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+}

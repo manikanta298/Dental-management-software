@@ -1,0 +1,73 @@
+name: Deploy
+
+# Rolls a published image out to the server and applies database migrations as
+# part of the same step, so the schema never lags the code and nobody has to
+# run `prisma migrate deploy` by hand.
+#
+# Triggered after the Release workflow publishes an image, or manually for a
+# specific version. Needs these repository secrets:
+#   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY   SSH access to the server
+#   DEPLOY_PATH                                directory holding docker-compose.yml and .env
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Image tag to deploy (e.g. 1.4.0 or latest)'
+        required: false
+        default: latest
+        type: string
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy and migrate
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Resolve version
+        id: v
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          v="${INPUT_VERSION:-${RUN_BRANCH#v}}"
+          echo "version=${v:-latest}" >> "$GITHUB_OUTPUT"
+
+      - name: Configure SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+
+      # 1. pull the new image
+      # 2. run migrations as a one-shot job; a failing migration stops the
+      #    deploy here, with the old app still serving
+      # 3. restart the app on the new image
+      - name: Pull, migrate, restart
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER_: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          ssh -i ~/.ssh/id_deploy "$USER_@$HOST" bash -se <<EOF
+          set -euo pipefail
+          cd '$DEPLOY_PATH'
+          export DENTAL_ERP_VERSION='$VERSION'
+          docker compose pull app migrate
+          docker compose up -d --wait postgres
+          docker compose run --rm migrate
+          docker compose up -d --wait app
+          docker compose ps
+          EOF
