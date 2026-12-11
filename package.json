@@ -73,7 +73,9 @@
     "web:dev": "vite --config apps/web/vite.config.ts --configLoader runner",
     "web:build": "npm run web:routes && vite build --config apps/web/vite.config.ts --configLoader runner",
     "web:typecheck": "tsc --noEmit -p apps/web/tsconfig.json",
-    "web:watch": "vite build --watch --config apps/web/vite.config.ts --configLoader runner"
+    "web:watch": "vite build --watch --config apps/web/vite.config.ts --configLoader runner",
+    "demo:enums": "node apps/web/scripts/gen-demo-enums.mjs",
+    "build:demo": "cross-env VITE_DEMO_MODE=true npm run demo:enums && cross-env VITE_DEMO_MODE=true npm run web:build"
   },
   "dependencies": {
     "@anthropic-ai/bedrock-sdk": "^1.1.3",

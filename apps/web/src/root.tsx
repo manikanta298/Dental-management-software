@@ -1,9 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { NextIntlClientProvider } from 'next-intl'
 import { Toaster } from '@/components/ui/toaster'
 import { Providers } from '@/components/providers'
 import { RefreshContext } from './refresh'
+
+// Demo mode only: the dummy-login helper. Not part of production bundles.
+const DemoBanner =
+  import.meta.env.VITE_DEMO_MODE === 'true'
+    ? lazy(() => import('./demo/demo-banner').then((m) => ({ default: m.DemoBanner })))
+    : null
 
 interface Boot {
   locale: string
@@ -56,6 +62,11 @@ export function Root() {
           <ScrollToTop />
           <Outlet />
           <Toaster />
+          {DemoBanner && (
+            <Suspense fallback={null}>
+              <DemoBanner />
+            </Suspense>
+          )}
         </Providers>
       </NextIntlClientProvider>
     </RefreshContext.Provider>

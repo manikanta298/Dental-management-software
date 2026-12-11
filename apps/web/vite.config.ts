@@ -25,6 +25,9 @@ const styledJsxCompat = {
 // use-intl, so none of those files needed editing.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, repo, '')
+  // Demo build (npm run build:demo): no server and no Prisma client, so the enum
+  // values the pages import come from a file generated from schema.prisma.
+  const demo = (process.env.VITE_DEMO_MODE ?? env.VITE_DEMO_MODE) === 'true'
   return {
     root: here,
     publicDir: resolve(repo, 'public'),
@@ -36,6 +39,14 @@ export default defineConfig(({ mode }) => {
         { find: /^next\/navigation$/, replacement: shim('next-navigation.ts') },
         { find: /^next\/dynamic$/, replacement: shim('next-dynamic.tsx') },
         { find: /^next-intl$/, replacement: shim('next-intl.ts') },
+        ...(demo
+          ? [
+              {
+                find: /^.*generated\/prisma\/(enums|client)$/,
+                replacement: resolve(here, 'src/demo/prisma-enums.ts'),
+              },
+            ]
+          : []),
         { find: /^@\//, replacement: `${repo}/` },
       ],
     },
