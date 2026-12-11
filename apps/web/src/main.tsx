@@ -1,3 +1,4 @@
+import './patch-react'
 import '@fontsource-variable/inter'
 import '@/apps/web/src/app/globals.css'
 import './fonts.css'

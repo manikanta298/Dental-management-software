@@ -42,6 +42,7 @@ const page = (load: () => Promise<Mod>) => async () => {
 export const router = createBrowserRouter([
   {
     Component: Root,
+    ErrorBoundary: RouteError,
     children: [
     { index: true, ErrorBoundary: RouteError, lazy: page(() => import("./app/page")) },
     { lazy: layout(() => import("./app/(auth)/layout")), children: [

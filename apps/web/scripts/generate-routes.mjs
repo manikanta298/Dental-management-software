@@ -106,6 +106,7 @@ const page = (load: () => Promise<Mod>) => async () => {
 export const router = createBrowserRouter([
   {
     Component: Root,
+    ErrorBoundary: RouteError,
     children: [${childrenOnly}
       { path: '*', Component: NotFound },
     ],
