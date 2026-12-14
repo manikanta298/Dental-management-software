@@ -6,7 +6,6 @@ import { generateUniqueSlug, generateToken, PLAN_LIMITS } from '@/lib/api-helper
 import { Plan, Role } from '@/lib/generated/prisma/enums'
 import { sendVerificationEmail } from '@/lib/email-helpers'
 import { logger } from '@/lib/logger'
-import { syncCredentialAccount } from '@/lib/auth-credentials'
 import { translateError } from '@/lib/i18n/api-messages'
 
 const signupSchema = z.object({
@@ -96,7 +95,6 @@ export async function POST(request: Request) {
           },
         },
       })
-      await syncCredentialAccount(tx, user.id, hashedPassword)
 
       return { hospital, user }
     })

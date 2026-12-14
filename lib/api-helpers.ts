@@ -76,7 +76,7 @@ export async function getAuthenticatedHospital() {
   actor.ipAddress = clientAddress(requestHeaders) ?? undefined
   actor.userAgent = auditUserAgent(requestHeaders.get('user-agent'))
 
-  // Try the Better Auth web session first (cookie).
+  // Try the web session first (JWT cookie).
   const session = await auth.api.getSession({ headers: requestHeaders })
 
   if (session?.user) {

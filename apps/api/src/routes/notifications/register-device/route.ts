@@ -30,8 +30,8 @@ export async function POST(req: NextRequest) {
     }
 
     const { token, platform, deviceName } = validated.data
-    // hospitalId is a Better Auth additionalField not reflected in the inferred
-    // session type, so narrow through unknown.
+    // hospitalId is on the session's user object but not on its declared type,
+    // so narrow through unknown.
     const su = session.user as unknown as { id: string; hospitalId: string }
 
     // Upsert device token - update if same token exists, create if new

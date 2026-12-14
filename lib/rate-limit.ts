@@ -83,8 +83,8 @@ export async function checkRateLimit(
 }
 
 // IPv4-mapped IPv6 (::ffff:1.2.3.4) is an IPv4 client. Other IPv6 addresses
-// are keyed by their /64, as Better Auth does: one host usually holds a whole
-// /64, so per-address keys would let it rotate past the limit.
+// are keyed by their /64: one host usually holds a whole /64, so per-address
+// keys would let it rotate past the limit.
 function rateLimitKeyFor(ip: string): string {
   const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)
   if (mapped) return mapped[1]

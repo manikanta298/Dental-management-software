@@ -210,7 +210,7 @@ type Handler = (c: Ctx) => Response | unknown
 const routes: Array<[string, RegExp, Handler]> = []
 const on = (method: string, path: RegExp, h: Handler) => routes.push([method, path, h])
 
-// --- auth (Better Auth endpoints) -------------------------------------------
+// --- auth (JWT sign-in endpoints) --------------------------------------------
 on('POST', /^\/api\/auth\/sign-in\/email$/, ({ body }) => {
   const u = DEMO_USERS.find(
     (x) =>

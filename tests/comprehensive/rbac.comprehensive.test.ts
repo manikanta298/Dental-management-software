@@ -6,7 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextResponse } from 'next/server'
 
-// Mock auth module (Better Auth: web session via auth.api.getSession)
+// Mock auth module (JWT: web session via auth.api.getSession)
 vi.mock('@/lib/auth', () => ({
   auth: { api: { getSession: vi.fn() } },
 }))

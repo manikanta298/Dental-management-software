@@ -48,10 +48,12 @@ export function mountWeb(app: Express, { distDir, guard, boot }: WebOptions) {
       if (req.path.startsWith('/api/')) return next()
       if (req.path.startsWith('/assets/')) return next() // missing asset: 404 below
 
+      // One context for the whole request, so cookies the guard renews (an
+      // expired access token refreshed from the refresh cookie) go out with the page.
+      const webRequest = toWebRequest(req)
+      const context: RequestContext = { headers: webRequest.headers, setCookies: [] }
+
       if (!UNGUARDED.test(req.path)) {
-        const context: RequestContext = { headers: new Headers(), setCookies: [] }
-        const webRequest = toWebRequest(req)
-        context.headers = webRequest.headers
         const decision = await requestContext.run(context, () => Promise.resolve(guard(webRequest)))
         if (decision.status >= 300) {
           await sendWebResponse(res, decision, context.setCookies, req.method === 'HEAD')
@@ -64,7 +66,6 @@ export function mountWeb(app: Express, { distDir, guard, boot }: WebOptions) {
         return files(req, res, () => res.status(404).type('text/plain').send('Not Found'))
       }
 
-      const context: RequestContext = { headers: toWebRequest(req).headers, setCookies: [] }
       const config = await requestContext.run(context, () => boot())
       const html = indexHtml
         .replace('<html lang="en"', `<html lang="${config.locale}"`)

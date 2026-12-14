@@ -146,7 +146,7 @@ export async function sendVerificationEmail(params: {
 }
 
 /**
- * Send a password-reset link (Better Auth's /request-password-reset).
+ * Send a password-reset link (/api/auth/request-password-reset).
  * Non-blocking — logs errors but does not throw.
  */
 export async function sendPasswordResetEmail(params: {

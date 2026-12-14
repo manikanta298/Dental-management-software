@@ -31,20 +31,19 @@ const mockPrismaClient = {
     count: vi.fn(),
   },
 
-  // BaAccount (Better Auth credentials). Defaults model "no credential row
-  // yet", so syncCredentialAccount() creates one; tests can override.
-  baAccount: {
-    findFirst: vi.fn(),
-    findMany: vi.fn(),
-    create: vi.fn(async ({ data }: any) => data),
+  // AuthSession (JWT web sessions), revoked on deactivation/reset.
+  authSession: {
+    findUnique: vi.fn(),
+    create: vi.fn(),
     update: vi.fn(),
     updateMany: vi.fn(async () => ({ count: 0 })),
-    delete: vi.fn(),
+    deleteMany: vi.fn(async () => ({ count: 0 })),
   },
 
-  // BaSession (Better Auth web sessions), revoked on deactivation/reset.
-  baSession: {
-    deleteMany: vi.fn(async () => ({ count: 0 })),
+  passwordResetToken: {
+    findUnique: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
   },
 
   // Patient

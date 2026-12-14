@@ -12,10 +12,9 @@ vi.mock('next/server', () => ({
   },
 }))
 
-// Better Auth's optimistic cookie check: logged in iff a session cookie is present.
-vi.mock('better-auth/cookies', () => ({
-  getSessionCookie: (req: any) =>
-    req.headers.get('cookie')?.includes('session') ? 'session-token' : null,
+// The optimistic cookie check: logged in iff an auth cookie is present.
+vi.mock('@/lib/jwt-auth', () => ({
+  hasAuthCookie: (headers: any) => !!headers.get('cookie')?.includes('dental_'),
 }))
 
 // The session (and role) for role-gated prefixes is read in-process.
@@ -33,7 +32,7 @@ function makeRequest(pathname: string, { loggedIn = false, role = 'ADMIN' } = {}
     nextUrl: url,
     url: url.toString(),
     headers: {
-      get: (h: string) => (h === 'cookie' ? (loggedIn ? 'better-auth.session=abc' : '') : null),
+      get: (h: string) => (h === 'cookie' ? (loggedIn ? 'dental_refresh=abc' : '') : null),
     },
   }
 }

@@ -3,7 +3,7 @@ import { getClientIp } from '@/lib/rate-limit'
 import { trustedProxies } from '@/lib/trusted-proxies'
 
 // The leftmost X-Forwarded-For entry is whatever the client sent. These cover
-// which entry the rate limiter believes, under the same rules as Better Auth.
+// which entry the rate limiter believes, under the same rules as the sign-in limiter.
 
 function req(forwardedFor?: string) {
   const headers = new Headers()

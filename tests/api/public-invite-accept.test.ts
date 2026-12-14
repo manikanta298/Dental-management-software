@@ -61,17 +61,11 @@ describe('POST /api/public/invite/accept', () => {
     expect(body.success).toBe(true)
     expect(body.hospitalName).toBe('Test Clinic')
 
-    // The invited user can sign in on the web: their Better Auth credential is
-    // created with the same hash written to User.password.
+    // The invited user can sign in on the web with the hash written here —
+    // there is no separate credential table.
     const userPassword = (prisma.user.create as any).mock.calls[0][0].data.password
-    expect(prisma.baAccount.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        id: 'bacred_user-new',
-        providerId: 'credential',
-        userId: 'user-new',
-        password: userPassword,
-      }),
-    })
+    expect(typeof userPassword).toBe('string')
+    expect(userPassword.length).toBeGreaterThan(0)
   })
 
   it('refuses a password that breaks the clinic’s rules', async () => {

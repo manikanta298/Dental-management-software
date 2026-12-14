@@ -98,7 +98,7 @@ describe('POST /api/data-import/commit', () => {
     )
   })
 
-  it('gives imported staff a Better Auth credential matching User.password', async () => {
+  it('creates the imported staff with a password hash on User', async () => {
     ;(prisma.dataImportJob.findFirst as any).mockResolvedValue({
       id: 'job-staff',
       hospitalId: 'hospital-1',
@@ -132,14 +132,9 @@ describe('POST /api/data-import/commit', () => {
 
     expect(res.status).toBe(200)
     expect((await res.json()).imported).toBe(1)
-    expect(prisma.baAccount.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        id: 'bacred_imported-user-1',
-        providerId: 'credential',
-        userId: 'imported-user-1',
-        password: 'hashed-password',
-      }),
-    })
+    expect(prisma.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ password: 'hashed-password' }) })
+    )
   })
 
   describe('imported staff accounts', () => {

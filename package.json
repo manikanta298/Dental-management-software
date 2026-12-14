@@ -107,7 +107,6 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@tanstack/react-query": "^5.108.4",
     "bcryptjs": "^3.0.3",
-    "better-auth": "^1.7.28",
     "bullmq": "^6.7.10",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

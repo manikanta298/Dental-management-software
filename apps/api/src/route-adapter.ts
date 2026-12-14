@@ -56,8 +56,8 @@ export async function sendWebResponse(
     seen.add(key)
     res.setHeader(key, value)
   })
-  // Cookies set through cookies().set(...) (e.g. by Better Auth's nextCookies
-  // plugin) go out too, unless the response already sets one of that name.
+  // Cookies set through cookies().set(...) go out too, unless the response
+  // already sets one of that name.
   const fromResponse = response.headers.getSetCookie()
   const names = new Set(fromResponse.map((c) => c.split('=')[0]))
   const cookies = [...fromResponse, ...extraCookies.filter((c) => !names.has(c.split('=')[0]))]

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSessionCookie } from 'better-auth/cookies'
 import { auth } from '@/lib/auth'
+import { hasAuthCookie } from '@/lib/jwt-auth'
 
 // Routes that require specific roles
 const roleRoutes: Record<string, string[]> = {
@@ -31,13 +31,13 @@ const publicRoutes = [
   '/pay',
 ]
 
-// Read the full session (incl. role) for role-gated prefixes. getSessionCookie
-// is presence-only, so role checks need the session itself. This runs only on
+// Read the full session (incl. role) for role-gated prefixes. The cookie check
+// below is presence-only, so role checks need the session itself. This runs only on
 // navigations to role-gated areas, keeping the common path cookie-only.
 //
-// Read in-process (proxy runs on the Node.js runtime), not by fetching
-// /api/auth/get-session: those self-requests all came from one address, so
-// Better Auth's rate limiter throttled them as a single client.
+// Read in-process rather than by fetching /api/auth/session: self-requests
+// would all come from one address and be throttled as a single client. Reading
+// the session also renews an expired access token from the refresh cookie.
 async function getSessionRole(req: NextRequest): Promise<string | null> {
   try {
     const session = await auth.api.getSession({ headers: req.headers })
@@ -59,7 +59,7 @@ export default async function proxy(req: NextRequest) {
 
   // Optimistic cookie-only check (no DB hit). Protected pages/actions still
   // validate the session server-side.
-  const isLoggedIn = !!getSessionCookie(req)
+  const isLoggedIn = hasAuthCookie(req.headers)
 
   const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route))
   const isLandingPage = pathname === '/'

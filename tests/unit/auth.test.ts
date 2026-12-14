@@ -1,27 +1,8 @@
 // @ts-nocheck
 import { describe, it, expect, vi } from 'vitest'
 
-// Mock NextAuth and dependencies so the module loads without DB
-vi.mock('next-auth', () => ({
-  default: vi.fn(() => ({
-    auth: vi.fn(),
-    signIn: vi.fn(),
-    signOut: vi.fn(),
-    handlers: {},
-  })),
-}))
-vi.mock('next-auth/providers/credentials', () => ({
-  default: vi.fn(() => ({})),
-}))
-vi.mock('bcryptjs', () => ({
-  default: { compare: vi.fn() },
-}))
-vi.mock('@/lib/prisma', () => ({
-  prisma: { user: { findUnique: vi.fn() } },
-}))
-vi.mock('@/lib/auth.config', () => ({
-  authConfig: { providers: [], callbacks: {} },
-}))
+// The session layer is JWT based (lib/jwt-auth); these tests cover the role helpers.
+vi.mock('@/lib/jwt-auth', () => ({ getSessionFromHeaders: vi.fn() }))
 
 import { hasRole, hasMinimumRole, roleHierarchy } from '@/lib/auth'
 

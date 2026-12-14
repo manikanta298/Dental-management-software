@@ -11,7 +11,7 @@ No handler's code changed; only its location did.
 | `src/route-adapter.ts`        | Calls a handler with `(req, { params })`; HEAD to GET, auto-OPTIONS, 405 + `Allow`, multiple `Set-Cookie`, streaming |
 | `src/app.ts`                  | CORS + security headers from `next.config.js`, compression, static > dynamic > catch-all ordering, 404/500           |
 | `src/server.ts`               | Listens, starts the outbox scheduler (was `instrumentation.ts`), graceful shutdown                                   |
-| `src/shims/*`                 | `next/server`, `next/headers`, `next-intl/server` stand-ins, aliased in by `build.mjs` (also inside `better-auth`)   |
+| `src/shims/*`                 | `next/server`, `next/headers`, `next-intl/server` stand-ins, aliased in by `build.mjs`   |
 | `src/request-context.ts`      | AsyncLocalStorage so `headers()` / `cookies()` work in `lib/*`                                                       |
 
 Run: `npm run api:dev` (port 4000). Build: `npm run api:build`. Image: `Dockerfile.api`.

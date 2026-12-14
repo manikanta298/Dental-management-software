@@ -56,6 +56,8 @@ COPY --from=builder /app/prisma.config.ts ./
 COPY --from=builder --chown=app:nodejs /app/apps/api/dist ./apps/api/dist
 COPY --from=builder --chown=app:nodejs /app/apps/web/dist ./apps/web/dist
 COPY package.json ./
+COPY --chown=app:nodejs scripts/docker-entrypoint.sh ./docker-entrypoint.sh
+RUN chmod +x docker-entrypoint.sh
 
 RUN node node_modules/prisma/build/index.js migrate deploy --help > /dev/null
 RUN mkdir -p uploads && chown app:nodejs uploads
@@ -70,4 +72,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 # One process: the Express API and the web app (apps/web/dist) with its page guard.
-CMD ["node", "--enable-source-maps", "apps/api/dist/server.mjs"]
+CMD ["sh", "docker-entrypoint.sh"]

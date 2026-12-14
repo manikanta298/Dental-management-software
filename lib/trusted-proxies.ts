@@ -7,8 +7,8 @@ import { BlockList, isIP } from 'node:net'
  * when the app sits behind a chain (e.g. a CDN in front of nginx) so the client
  * can be found by reading the chain from the right.
  *
- * Read by the app's rate limiter (lib/rate-limit) and by Better Auth's sign-in
- * limiter (lib/auth), so both agree on who the client is.
+ * Read by the app's rate limiter (lib/rate-limit) and by the sign-in rate
+ * limiter (lib/auth-http), so both agree on who the client is.
  */
 export function trustedProxies(value = process.env.TRUSTED_PROXIES): string[] {
   return (value ?? '')
@@ -40,7 +40,7 @@ function toBlockList(entries: string[]): BlockList {
 
 /**
  * The client's address from a request's X-Forwarded-For, or null when it
- * can't be believed. Follows the same rules as Better Auth's sign-in limiter.
+ * can't be believed. Follows the same rules as the sign-in rate limiter.
  * The leftmost entry is whatever the client sent, so:
  * - with TRUSTED_PROXIES set, the chain is read from the right, skipping
  *   trusted proxies, and the first untrusted address is the client;

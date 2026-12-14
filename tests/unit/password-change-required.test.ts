@@ -11,7 +11,7 @@ const h = vi.hoisted(() => ({
   userFindUnique: vi.fn(),
   hospitalFindUnique: vi.fn(),
   settingFindMany: vi.fn(),
-  verificationFindFirst: vi.fn(),
+  tokenFindUnique: vi.fn(),
   redirect: vi.fn((to: string) => {
     throw new Error(`REDIRECT ${to}`)
   }),
@@ -29,7 +29,7 @@ vi.mock('@/lib/prisma', () => {
     user: { findUnique: h.userFindUnique },
     hospital: { findUnique: h.hospitalFindUnique },
     setting: { findMany: h.settingFindMany },
-    baVerification: { findFirst: h.verificationFindFirst },
+    passwordResetToken: { findUnique: h.tokenFindUnique },
   }
   return { prisma, default: prisma }
 })
@@ -145,7 +145,7 @@ describe('GET /api/password-policy', () => {
     passwordPolicy(new NextRequest(`http://localhost/api/password-policy${query}`))
 
   it('gives a reset link’s clinic rules without signing in', async () => {
-    h.verificationFindFirst.mockResolvedValue({ value: 'u1' })
+    h.tokenFindUnique.mockResolvedValue({ userId: 'u1', expiresAt: new Date(Date.now() + 60_000), usedAt: null })
     h.userFindUnique.mockResolvedValue({ hospitalId: 'h1', mustChangePassword: false })
     h.settingFindMany.mockResolvedValue([{ key: 'passwordMinLength', value: '12' }])
 
@@ -157,7 +157,7 @@ describe('GET /api/password-policy', () => {
   })
 
   it('says when a reset link has expired or was used', async () => {
-    h.verificationFindFirst.mockResolvedValue(null)
+    h.tokenFindUnique.mockResolvedValue(null)
     const res = await get('?resetToken=old')
     expect(res.status).toBe(404)
     expect(await res.json()).toMatchObject({ code: 'INVALID_TOKEN' })

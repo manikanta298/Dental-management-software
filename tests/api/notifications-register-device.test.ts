@@ -3,7 +3,7 @@ import prisma from '@/tests/__mocks__/prisma'
 
 const mockAuthFn = vi.hoisted(() => vi.fn())
 
-// Route reads the web session via getServerSession (Better Auth).
+// Route reads the web session via getServerSession (JWT cookies).
 vi.mock('@/lib/auth', () => ({ getServerSession: mockAuthFn }))
 vi.mock('@/lib/prisma', () => ({ prisma, default: prisma }))
 

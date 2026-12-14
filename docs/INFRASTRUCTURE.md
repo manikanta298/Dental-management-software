@@ -59,7 +59,7 @@ Phases ship **one per pull request**, in order, each branched from a freshly mer
 | 3     | Pluggable storage — local disk and S3-compatible                      | Shipped  |
 | 4     | Production self-hosting bundle — published images, production compose | Shipped  |
 | 5     | Background job queue (BullMQ), Redis-optional with an inline fallback | Shipped  |
-| 6     | Auth migration (Better Auth) and OIDC SSO                             | Shipped¹ |
+| 6     | JWT auth (access/refresh cookies) and OIDC SSO                        | Shipped¹ |
 | 7     | Structured logging (pino), Dependabot, CodeQL, community files        | Shipped  |
 
 ¹ Phase 6 is implemented but must be smoke-tested against a real database on

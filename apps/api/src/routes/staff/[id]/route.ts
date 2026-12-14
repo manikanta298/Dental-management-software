@@ -3,7 +3,6 @@ import { prisma } from '@/lib/prisma'
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import bcrypt from 'bcryptjs'
 import { logger } from '@/lib/logger'
-import { syncCredentialAccount } from '@/lib/auth-credentials'
 import { PasswordPolicyError, assertPasswordAllowed } from '@/lib/password-policy.server'
 import { redactStaff } from '@/lib/staff-privacy'
 import { translateError } from '@/lib/i18n/api-messages'
@@ -150,14 +149,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
           where: { id: existingStaff.userId },
           data: userUpdateData,
         })
-        if (userUpdateData.password) {
-          await syncCredentialAccount(tx, existingStaff.userId, userUpdateData.password)
-        }
         // Deactivation and an admin password reset both end the user's web
         // sessions. Sign-in already refuses inactive users; this stops the
-        // ones that are signed in now (after the 5-minute session cookie cache).
+        // ones that are signed in now (after the 5-minute access token expires).
         if (isActive === false || userUpdateData.password) {
-          await tx.baSession.deleteMany({ where: { userId: existingStaff.userId } })
+          await tx.authSession.deleteMany({ where: { userId: existingStaff.userId } })
         }
       }
 
@@ -251,7 +247,7 @@ export async function DELETE(
         where: { id },
         data: { isActive: false },
       }),
-      prisma.baSession.deleteMany({ where: { userId: staff.userId } }),
+      prisma.authSession.deleteMany({ where: { userId: staff.userId } }),
     ])
 
     return NextResponse.json({ message: 'Staff member deactivated successfully' })

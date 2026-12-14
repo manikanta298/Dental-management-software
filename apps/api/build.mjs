@@ -18,7 +18,7 @@ const ALIASES = {
   'next-intl/server': shim('next-intl-server.ts'),
 }
 // Packages that reach for Next.js and therefore have to be bundled.
-const BUNDLED_PACKAGES = ['better-auth', '@better-auth']
+const BUNDLED_PACKAGES = []
 
 const nextShims = {
   name: 'next-shims',
