@@ -49,16 +49,41 @@ jobs:
 
       - name: Generate the migration
         if: env.SKIP != 'true'
+        # --from-empty never connects to a database, but prisma.config.ts only
+        # configures a datasource when DATABASE_URL is set; without one the
+        # engine has previously produced an empty script instead of erroring.
+        # This value is never dialled — it only satisfies that check.
+        env:
+          DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
         run: |
-          set -euo pipefail
+          set -uo pipefail
           STAMP=$(date -u +%Y%m%d%H%M%S)
           DIR="prisma/migrations/${STAMP}_postgres_baseline"
           mkdir -p "$DIR"
-          npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script > "$DIR/migration.sql"
+
+          npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script \
+            > "$DIR/migration.sql" 2> "$DIR/.diff-stderr.log"
+          STATUS=$?
+
+          if [ -s "$DIR/.diff-stderr.log" ]; then
+            echo "----- prisma migrate diff stderr -----"
+            cat "$DIR/.diff-stderr.log"
+            echo "---------------------------------------"
+          fi
+          rm -f "$DIR/.diff-stderr.log"
+
+          if [ "$STATUS" -ne 0 ]; then
+            echo "::error::prisma migrate diff exited with status $STATUS (see stderr above)"
+            exit "$STATUS"
+          fi
+
           LINES=$(wc -l < "$DIR/migration.sql")
           echo "Generated $DIR/migration.sql ($LINES lines)"
           if [ "$LINES" -lt 50 ]; then
             echo "::error::migration.sql looks too short ($LINES lines) — aborting rather than committing a broken migration."
+            echo "----- migration.sql content -----"
+            cat "$DIR/migration.sql"
+            echo "----------------------------------"
             exit 1
           fi
           echo "MIGRATION_DIR=$DIR" >> "$GITHUB_ENV"
