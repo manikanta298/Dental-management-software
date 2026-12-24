@@ -421,7 +421,9 @@ export async function GET(request: NextRequest) {
       const workbook = await generateExcelReport(type, data, dateRange, hospitalName)
       const buffer = await workbook.xlsx.writeBuffer()
 
-      return new NextResponse(buffer, {
+      // ExcelJS types writeBuffer()'s return as a type too loose for the DOM
+      // BodyInit it already satisfies at runtime (it's a Buffer / Uint8Array).
+      return new NextResponse(buffer as unknown as BodyInit, {
         headers: {
           'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
           'Content-Disposition': `attachment; filename="${type}_analytics_${Date.now()}.xlsx"`,

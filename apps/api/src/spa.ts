@@ -1,4 +1,4 @@
-import express, { type Express, type Request, type Response } from 'express'
+import express, { type Express, type Request as ExpressRequest, type Response as ExpressResponse } from 'express'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { requestContext, type RequestContext } from './request-context'
@@ -42,7 +42,7 @@ export function mountWeb(app: Express, { distDir, guard, boot }: WebOptions) {
   )
   const files = express.static(distDir, { index: false, redirect: false })
 
-  app.use(async (req: Request, res: Response, next) => {
+  app.use(async (req: ExpressRequest, res: ExpressResponse, next) => {
     try {
       if (req.method !== 'GET' && req.method !== 'HEAD') return next()
       if (req.path.startsWith('/api/')) return next()

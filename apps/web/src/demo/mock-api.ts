@@ -224,7 +224,7 @@ on('POST', /^\/api\/auth\/sign-in\/email$/, ({ body }) => {
   localStorage.setItem(KEY, u.id)
   return json({ redirect: false, token: 'demo-token', user: publicUser(u) })
 })
-on('GET', /^\/api\/auth\/get-session$/, ({ user }) => json(user ? sessionFor(user) : null))
+on('GET', /^\/api\/auth\/session$/, ({ user }) => json(user ? sessionFor(user) : null))
 on('POST', /^\/api\/auth\/sign-out$/, () => {
   localStorage.removeItem(KEY)
   return json({ success: true })

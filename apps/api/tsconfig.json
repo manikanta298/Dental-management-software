@@ -1,7 +1,12 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "paths": { "@/*": ["../../*"] },
+    "paths": {
+      "@/*": ["../../*"],
+      "next/server": ["./src/shims/next-server.ts"],
+      "next/headers": ["./src/shims/next-headers.ts"],
+      "next-intl/server": ["./src/shims/next-intl-server.ts"]
+    },
     "plugins": []
   },
   "include": ["src/**/*.ts", "../../lib/**/*.ts", "../../next-env.d.ts"]
