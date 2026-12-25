@@ -1,8 +1,8 @@
 import { test, expect } from './fixtures/auth'
 
 // Seeded by prisma/seed.ts against invoice INV-E2E-0001 (₹1,180 outstanding).
-// Keep the two in sync — app/pay/[token] calls notFound() for an unknown
-// token, so a stale value here turns every spec below into a 404 assertion.
+// Keep the two in sync — an unknown token renders the "could not be found"
+// page (see the test below), so a stale value here breaks every spec here.
 const PAYMENT_TOKEN = 'e2e-payment-link-token'
 
 test.describe('Public Payment Page', () => {
@@ -13,10 +13,14 @@ test.describe('Public Payment Page', () => {
       await expect(page.getByText('INV-E2E-0001')).toBeVisible()
     })
 
-    test('should 404 for an unknown token', async ({ page }) => {
+    test('should show "not found" for an unknown token', async ({ page }) => {
+      // The pay page is a client-rendered SPA route (apps/web/src/app/pay/[token]):
+      // the initial navigation is always 200 — the page shell — and the loader
+      // at /api/loaders/pay/[token] decides client-side whether the token is
+      // valid, same as every other dynamic route. What a visitor actually sees
+      // for an unknown token (the "could not be found" page) is unchanged.
       const response = await page.goto('/pay/invalid-token-12345')
-      // app/pay/[token]/page.tsx calls notFound() when no link matches.
-      expect(response?.status()).toBe(404)
+      expect(response?.status()).toBe(200)
       await expect(page.getByText(/could not be found/i)).toBeVisible({ timeout: 10000 })
     })
 

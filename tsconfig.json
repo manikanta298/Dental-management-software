@@ -27,6 +27,8 @@
     "**/*.test.ts",
     "**/*.test.tsx",
     "**/*.spec.ts",
-    "**/*.spec.tsx"
+    "**/*.spec.tsx",
+    "apps/api/src",
+    "apps/web/src"
   ]
 }

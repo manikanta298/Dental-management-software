@@ -25,7 +25,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       // Silently ignore errors — tracking should never break the email experience
     })
 
-  return new Response(TRACKING_PIXEL, {
+  // A Buffer is a valid Response body at runtime; its TS type is just
+  // narrower than BodyInit.
+  return new Response(TRACKING_PIXEL as unknown as BodyInit, {
     status: 200,
     headers: {
       'Content-Type': 'image/png',

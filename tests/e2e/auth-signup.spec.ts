@@ -124,20 +124,14 @@ test.describe('Signup Flow', () => {
     const uniqueId = Date.now()
 
     const clinicName = page.getByLabel(/clinic name|hospital name/i)
-    if (await clinicName.isVisible()) {
-      await clinicName.fill(`Test Clinic ${uniqueId}`)
-    }
+    await clinicName.fill(`Test Clinic ${uniqueId}`)
     const adminName = page.getByLabel(/admin name|your name|full name/i).first()
-    if (await adminName.isVisible()) {
-      await adminName.fill('Test Admin')
-    }
+    await adminName.fill('Test Admin')
     const emailInput = page.getByLabel(/email/i)
     await emailInput.fill(`testclinic${uniqueId}@example.com`)
 
     const phoneInput = page.getByLabel(/phone/i)
-    if (await phoneInput.isVisible()) {
-      await phoneInput.fill('9876543210')
-    }
+    await phoneInput.fill('9876543210')
     const passwordInput = page
       .getByLabel(/^password$/i)
       .or(page.getByLabel(/password/i).first())
@@ -145,9 +139,7 @@ test.describe('Signup Flow', () => {
     await passwordInput.fill('TestPassword123!')
 
     const confirmPassword = page.getByLabel(/confirm password/i)
-    if (await confirmPassword.isVisible()) {
-      await confirmPassword.fill('TestPassword123!')
-    }
+    await confirmPassword.fill('TestPassword123!')
 
     const submitButton = page.getByRole('button', { name: /sign up|register|create/i })
     await submitButton.click()
@@ -161,20 +153,14 @@ test.describe('Signup Flow', () => {
   test('should reject duplicate email signup', async ({ page }) => {
     // Use the seed admin email which already exists
     const clinicName = page.getByLabel(/clinic name|hospital name/i)
-    if (await clinicName.isVisible()) {
-      await clinicName.fill('Duplicate Clinic')
-    }
+    await clinicName.fill('Duplicate Clinic')
     const adminName = page.getByLabel(/admin name|your name|full name/i).first()
-    if (await adminName.isVisible()) {
-      await adminName.fill('Duplicate Admin')
-    }
+    await adminName.fill('Duplicate Admin')
     const emailInput = page.getByLabel(/email/i)
     await emailInput.fill('admin@dental.com')
 
     const phoneInput = page.getByLabel(/phone/i)
-    if (await phoneInput.isVisible()) {
-      await phoneInput.fill('9876543211')
-    }
+    await phoneInput.fill('9876543211')
     const passwordInput = page
       .getByLabel(/^password$/i)
       .or(page.getByLabel(/password/i).first())
@@ -182,9 +168,7 @@ test.describe('Signup Flow', () => {
     await passwordInput.fill('TestPassword123!')
 
     const confirmPassword = page.getByLabel(/confirm password/i)
-    if (await confirmPassword.isVisible()) {
-      await confirmPassword.fill('TestPassword123!')
-    }
+    await confirmPassword.fill('TestPassword123!')
 
     const submitButton = page.getByRole('button', { name: /sign up|register|create/i })
     await submitButton.click()

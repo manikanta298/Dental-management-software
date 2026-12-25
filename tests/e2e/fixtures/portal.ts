@@ -6,6 +6,9 @@ import { SignJWT } from 'jose'
  * the session cookie the portal sets after the OTP (lib/patient-auth), signed
  * with the server's NEXTAUTH_SECRET, which the E2E run shares with the app.
  *
+ * Reads the staff session through /api/auth/session (the JWT auth routes);
+ * the shape ({ user, session }) is unchanged from before that migration.
+ *
  * `staff` is a signed-in staff request context, used to find a patient of the
  * staff member's clinic.
  */
@@ -17,7 +20,7 @@ export async function signInPatient(
   const secret = process.env.NEXTAUTH_SECRET
   if (!secret) throw new Error('NEXTAUTH_SECRET must be set for portal tests')
 
-  const session = await (await staff.get('/api/auth/get-session')).json()
+  const session = await (await staff.get('/api/auth/session')).json()
   const { patients } = await (await staff.get('/api/patients?limit=1')).json()
   const patient = patients[0]
 
