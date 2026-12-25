@@ -167,7 +167,7 @@ export function ChatWidget() {
 
   return (
     <>
-      <style jsx global>{`
+      <style>{`
         @keyframes chat-bounce {
           0%,
           60%,
