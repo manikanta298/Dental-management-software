@@ -30,7 +30,9 @@ export async function GET(
 
   try {
     const stored = await getStorage().get(key)
-    return new Response(stored.body, {
+    // A Buffer is a valid Response body at runtime; its TS type is just
+    // narrower than BodyInit.
+    return new Response(stored.body as unknown as BodyInit, {
       status: 200,
       headers: {
         'Content-Type': stored.contentType,
