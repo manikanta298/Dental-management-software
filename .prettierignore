@@ -9,3 +9,5 @@ package-lock.json
 prisma/migrations
 lib/generated
 *.tsbuildinfo
+apps/api/src/routes.generated.ts
+apps/web/src/routes.generated.tsx

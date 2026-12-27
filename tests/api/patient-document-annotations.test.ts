@@ -8,7 +8,8 @@ const mockAuth = vi.hoisted(() => ({
 vi.mock('@/lib/api-helpers', () => mockAuth)
 vi.mock('@/lib/prisma', () => ({ default: prisma }))
 
-const mod = await import('@/apps/api/src/routes/patients/[id]/documents/[documentId]/annotations/route')
+const mod =
+  await import('@/apps/api/src/routes/patients/[id]/documents/[documentId]/annotations/route')
 
 function makeJsonRequest(method: string, body?: any) {
   return new Request('http://localhost/api/patients/p1/documents/doc-1/annotations', {

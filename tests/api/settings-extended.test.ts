@@ -41,13 +41,19 @@ vi.mock('@/lib/services/email.service', () => ({
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { GET as gatewayGET, PUT as gatewayPUT } from '@/apps/api/src/routes/settings/billing/gateway/route'
+import {
+  GET as gatewayGET,
+  PUT as gatewayPUT,
+} from '@/apps/api/src/routes/settings/billing/gateway/route'
 import {
   GET as holidaysGET,
   POST as holidaysPOST,
   DELETE as holidaysDELETE,
 } from '@/apps/api/src/routes/settings/holidays/route'
-import { GET as proceduresGET, POST as proceduresPOST } from '@/apps/api/src/routes/settings/procedures/route'
+import {
+  GET as proceduresGET,
+  POST as proceduresPOST,
+} from '@/apps/api/src/routes/settings/procedures/route'
 import {
   GET as procedureDetailGET,
   PUT as procedureDetailPUT,

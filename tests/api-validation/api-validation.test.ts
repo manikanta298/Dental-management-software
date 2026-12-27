@@ -98,7 +98,10 @@ import { prisma } from '@/lib/prisma'
 
 import { GET as getPatients, POST as postPatient } from '@/apps/api/src/routes/patients/route'
 import { GET as getPatientById } from '@/apps/api/src/routes/patients/[id]/route'
-import { GET as getAppointments, POST as postAppointment } from '@/apps/api/src/routes/appointments/route'
+import {
+  GET as getAppointments,
+  POST as postAppointment,
+} from '@/apps/api/src/routes/appointments/route'
 import { GET as getInvoices, POST as postInvoice } from '@/apps/api/src/routes/invoices/route'
 import {
   GET as getInventoryItems,

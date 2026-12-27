@@ -77,9 +77,11 @@ function sources(dir: string): string[] {
     return /\.tsx?$/.test(name) ? [path] : []
   })
 }
-const files = [...sources(join(repo, 'apps', 'api', 'src')), ...sources(join(repo, 'apps', 'web', 'src')), ...sources(join(repo, 'lib'))].filter(
-  (f) => !f.endsWith(join('i18n', 'api-messages.ts'))
-)
+const files = [
+  ...sources(join(repo, 'apps', 'api', 'src')),
+  ...sources(join(repo, 'apps', 'web', 'src')),
+  ...sources(join(repo, 'lib')),
+].filter((f) => !f.endsWith(join('i18n', 'api-messages.ts')))
 const code = files.map((f) => ({ file: relative(repo, f), text: readFileSync(f, 'utf8') }))
 const catalogue = catalogueFor('de-DE')!
 const unescape = (s: string) => s.replace(/\\(['"])/g, '$1')

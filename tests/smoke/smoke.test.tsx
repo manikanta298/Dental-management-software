@@ -412,7 +412,8 @@ describe('Smoke Tests — Pages render without crashing', () => {
   })
 
   it('Appointments list loads', async () => {
-    const { default: AppointmentsPage } = await import('@/apps/web/src/app/(dashboard)/appointments/page')
+    const { default: AppointmentsPage } =
+      await import('@/apps/web/src/app/(dashboard)/appointments/page')
     const container = await smokeRender(AppointmentsPage)
     expect(container.innerHTML).toBeTruthy()
   })
@@ -454,7 +455,8 @@ describe('Smoke Tests — Pages render without crashing', () => {
   })
 
   it('Treatments page loads', async () => {
-    const { default: TreatmentsPage } = await import('@/apps/web/src/app/(dashboard)/treatments/page')
+    const { default: TreatmentsPage } =
+      await import('@/apps/web/src/app/(dashboard)/treatments/page')
     const container = await smokeRender(TreatmentsPage)
     expect(container.innerHTML).toBeTruthy()
   })
@@ -472,19 +474,22 @@ describe('Smoke Tests — Pages render without crashing', () => {
   })
 
   it('Communications page loads', async () => {
-    const { default: CommunicationsPage } = await import('@/apps/web/src/app/(dashboard)/communications/page')
+    const { default: CommunicationsPage } =
+      await import('@/apps/web/src/app/(dashboard)/communications/page')
     const container = await smokeRender(CommunicationsPage)
     expect(container.innerHTML).toBeTruthy()
   })
 
   it('Prescriptions page loads', async () => {
-    const { default: PrescriptionsPage } = await import('@/apps/web/src/app/(dashboard)/prescriptions/page')
+    const { default: PrescriptionsPage } =
+      await import('@/apps/web/src/app/(dashboard)/prescriptions/page')
     const container = await smokeRender(PrescriptionsPage)
     expect(container.innerHTML).toBeTruthy()
   })
 
   it('Medications page loads', async () => {
-    const { default: MedicationsPage } = await import('@/apps/web/src/app/(dashboard)/medications/page')
+    const { default: MedicationsPage } =
+      await import('@/apps/web/src/app/(dashboard)/medications/page')
     const container = await smokeRender(MedicationsPage)
     expect(container.innerHTML).toBeTruthy()
   })
@@ -496,7 +501,8 @@ describe('Smoke Tests — Pages render without crashing', () => {
   })
 
   it('Sterilization page loads', async () => {
-    const { default: SterilizationPage } = await import('@/apps/web/src/app/(dashboard)/sterilization/page')
+    const { default: SterilizationPage } =
+      await import('@/apps/web/src/app/(dashboard)/sterilization/page')
     const container = await smokeRender(SterilizationPage)
     expect(container.innerHTML).toBeTruthy()
   })

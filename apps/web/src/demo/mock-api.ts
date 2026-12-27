@@ -603,16 +603,14 @@ on('GET', /^\/api\/patient-portal\/dashboard$/, () => {
           specialization: a.doctor.specialization,
         },
       })),
-    recentTreatments: treatments
-      .slice(0, 3)
-      .map((t) => ({
-        id: t.id,
-        treatmentNo: t.treatmentNo,
-        createdAt: t.createdAt,
-        status: t.status,
-        procedure: { name: t.procedure.name, code: t.procedure.code },
-        doctor: { firstName: t.doctor.firstName, lastName: t.doctor.lastName },
-      })),
+    recentTreatments: treatments.slice(0, 3).map((t) => ({
+      id: t.id,
+      treatmentNo: t.treatmentNo,
+      createdAt: t.createdAt,
+      status: t.status,
+      procedure: { name: t.procedure.name, code: t.procedure.code },
+      doctor: { firstName: t.doctor.firstName, lastName: t.doctor.lastName },
+    })),
     outstandingInvoices: invoices
       .filter((i) => i.balanceAmount > 0)
       .slice(0, 2)
@@ -699,16 +697,14 @@ on('GET', /^\/api\/reports\/analytics$/, ({ url }) => {
     noShowRate: 7.4,
     appointmentUtilization: 84,
     avgWaitTime: 9,
-    staffProductivity: staff
-      .slice(0, 4)
-      .map((s, i) => ({
-        staffId: s.id,
-        name: `${s.firstName} ${s.lastName}`,
-        role: s.user.role,
-        appointmentsHandled: 96 - i * 14,
-        treatmentsCompleted: 74 - i * 11,
-        revenue: 410000 - i * 62000,
-      })),
+    staffProductivity: staff.slice(0, 4).map((s, i) => ({
+      staffId: s.id,
+      name: `${s.firstName} ${s.lastName}`,
+      role: s.user.role,
+      appointmentsHandled: 96 - i * 14,
+      treatmentsCompleted: 74 - i * 11,
+      revenue: 410000 - i * 62000,
+    })),
     inventoryTurnover: 4.2,
     lowStockItems: inventory.filter((i) => i.currentStock < i.minimumStock).length,
   })
@@ -828,15 +824,13 @@ on('GET', /^\/api\/treatment-plans$/, ({ url }) => {
       lastName: p.lastName,
       phone: p.phone,
     },
-    items: procedures
-      .slice(0, 3)
-      .map((pr, k) => ({
-        id: `tpi-${n}-${k}`,
-        priority: k + 1,
-        estimatedCost: pr.basePrice,
-        status: 'PLANNED',
-        procedure: { id: pr.id, code: pr.code, name: pr.name, category: pr.category },
-      })),
+    items: procedures.slice(0, 3).map((pr, k) => ({
+      id: `tpi-${n}-${k}`,
+      priority: k + 1,
+      estimatedCost: pr.basePrice,
+      status: 'PLANNED',
+      procedure: { id: pr.id, code: pr.code, name: pr.name, category: pr.category },
+    })),
     _count: { items: 3 },
   }))
   return json(page(rows, url, 'treatmentPlans'))

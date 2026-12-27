@@ -12,8 +12,14 @@ vi.mock('@/lib/api-helpers', () => ({
 
 // ── Imports (after mocks) ────────────────────────────────────────────────────
 
-import { GET as medicationsGET, POST as medicationsPOST } from '@/apps/api/src/routes/medications/route'
-import { GET as prescriptionsGET, POST as prescriptionsPOST } from '@/apps/api/src/routes/prescriptions/route'
+import {
+  GET as medicationsGET,
+  POST as medicationsPOST,
+} from '@/apps/api/src/routes/medications/route'
+import {
+  GET as prescriptionsGET,
+  POST as prescriptionsPOST,
+} from '@/apps/api/src/routes/prescriptions/route'
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 

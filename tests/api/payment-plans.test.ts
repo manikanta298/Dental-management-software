@@ -12,8 +12,14 @@ vi.mock('@/lib/api-helpers', () => ({
 
 // ── Imports ──────────────────────────────────────────────────────────────────
 
-import { GET as plansListGET, POST as plansListPOST } from '@/apps/api/src/routes/payment-plans/route'
-import { GET as planDetailGET, PUT as planDetailPUT } from '@/apps/api/src/routes/payment-plans/[id]/route'
+import {
+  GET as plansListGET,
+  POST as plansListPOST,
+} from '@/apps/api/src/routes/payment-plans/route'
+import {
+  GET as planDetailGET,
+  PUT as planDetailPUT,
+} from '@/apps/api/src/routes/payment-plans/[id]/route'
 import { POST as planPayPOST } from '@/apps/api/src/routes/payment-plans/[id]/pay/route'
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'

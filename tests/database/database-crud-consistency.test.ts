@@ -114,7 +114,10 @@ import {
   DELETE as deletePatient,
 } from '@/apps/api/src/routes/patients/[id]/route'
 
-import { GET as getAppointments, POST as createAppointment } from '@/apps/api/src/routes/appointments/route'
+import {
+  GET as getAppointments,
+  POST as createAppointment,
+} from '@/apps/api/src/routes/appointments/route'
 
 import { GET as getInvoices, POST as createInvoice } from '@/apps/api/src/routes/invoices/route'
 
