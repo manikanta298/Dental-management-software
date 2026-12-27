@@ -96,7 +96,7 @@ describe('GET /api/dashboard/stats', () => {
       .mockResolvedValueOnce({ _sum: { amount: 950000 } } as any) // total rev
       .mockResolvedValueOnce({ _sum: { amount: 40000 } } as any) // prev month rev
     vi.mocked(prisma.invoice.aggregate).mockResolvedValueOnce({
-      _sum: { totalAmount: 12000 },
+      _sum: { balanceAmount: 12000 },
     } as any) // pending
     vi.mocked(prisma.$queryRaw)
       .mockResolvedValueOnce([{ date: '2026-02-14', revenue: 1200 }]) // last 7 days
@@ -139,8 +139,8 @@ describe('GET /api/dashboard/stats', () => {
       .mock.calls.map(([args]) => args?.where as any)
       .find((where) => where?.status?.in?.includes('CHECKED_IN'))
     expect(todayPending.status.in).toEqual(['SCHEDULED', 'CONFIRMED', 'CHECKED_IN', 'IN_PROGRESS'])
-    expect(todayPending.scheduledDate.gte).toBeInstanceOf(Date)
-    expect(todayPending.scheduledDate.lte).toBeInstanceOf(Date)
+    // The clinic's one day, as a DATE column holds it: midnight UTC.
+    expect(todayPending.scheduledDate.toISOString()).toMatch(/T00:00:00\.000Z$/)
     expect(
       todayPending.scheduledDate.lte.getTime() - todayPending.scheduledDate.gte.getTime()
     ).toBeLessThan(24 * 60 * 60 * 1000)
@@ -170,7 +170,7 @@ describe('GET /api/dashboard/stats', () => {
       .mockResolvedValueOnce(0) // prev month = 0
     vi.mocked(prisma.appointment.count).mockResolvedValue(0)
     vi.mocked(prisma.payment.aggregate).mockResolvedValue({ _sum: { amount: null } } as any)
-    vi.mocked(prisma.invoice.aggregate).mockResolvedValue({ _sum: { totalAmount: null } } as any)
+    vi.mocked(prisma.invoice.aggregate).mockResolvedValue({ _sum: { balanceAmount: null } } as any)
     vi.mocked(prisma.$queryRaw).mockResolvedValue([])
     vi.mocked(prisma.appointment.groupBy).mockResolvedValue([] as any)
     vi.mocked(prisma.appointment.findMany).mockResolvedValue([])

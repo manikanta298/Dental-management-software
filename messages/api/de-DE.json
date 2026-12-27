@@ -598,5 +598,6 @@
   "Failed to save package": "Paket konnte nicht gespeichert werden",
   "Enter a package name, price and number of sittings": "Geben Sie Paketname, Preis und Anzahl der Sitzungen ein",
   "No sittings left to book on this package": "Für dieses Paket sind keine Sitzungen mehr buchbar",
-  "Appointments are booked on a package in this invoice": "Für ein Paket dieser Rechnung sind Termine gebucht"
+  "Appointments are booked on a package in this invoice": "Für ein Paket dieser Rechnung sind Termine gebucht",
+  "Invalid date": "Ungültiges Datum"
 }

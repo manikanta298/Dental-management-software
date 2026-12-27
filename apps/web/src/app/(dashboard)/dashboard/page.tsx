@@ -31,6 +31,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts'
+import { DailyBusiness } from '@/components/dashboard/daily-business'
 import { TodayAppointments } from '@/components/dashboard/today-appointments'
 import { InsightsPanel } from '@/components/ai/insights-panel'
 import { CHART_COLORS } from '@/lib/chart-theme'
@@ -191,6 +192,8 @@ export default function DashboardPage() {
           </Button>
         </Link>
       </div>
+
+      <DailyBusiness />
 
       <TodayAppointments />
 

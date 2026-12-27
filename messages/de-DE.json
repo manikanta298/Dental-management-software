@@ -2367,7 +2367,16 @@
     "newPatient": "Neuer Patient",
     "todayList": "Terminliste für heute",
     "todayListDesc": "Alle heutigen Termine mit Terminart",
-    "noToday": "Heute keine Termine"
+    "noToday": "Heute keine Termine",
+    "dailyBusiness": "Tagesgeschäft",
+    "dailyBusinessDesc": "Einnahmen, Rechnungen und behandelte Patienten eines Tages",
+    "chooseDay": "Tag wählen",
+    "collected": "Eingenommen",
+    "billsMade": "{count, plural, one {# Rechnung erstellt} other {# Rechnungen erstellt}}",
+    "patientsSeen": "Behandelte Patienten",
+    "seenOfBooked": "{seen} von {booked}",
+    "newPatients": "Neue Patienten",
+    "refunded": "Erstattet: {amount}"
   },
   "pay": {
     "createFailed": "Failed to create payment",

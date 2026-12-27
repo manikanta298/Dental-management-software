@@ -167,7 +167,7 @@ Without it, uploaded files disappear on every redeploy.
 2. Watch **Deployment logs**. You should see, in order:
    - the image build finishing,
    - `Applying database migrations...` then Prisma applying `postgres_baseline`,
-   - `DentalERP API listening on http://0.0.0.0:3000 (222 routes, web app)`.
+   - `DentalERP API listening on http://0.0.0.0:3000 (223 routes, web app)`.
 3. The status turns **Running (healthy)**.
 
 ---

@@ -2367,7 +2367,16 @@
     "newPatient": "New Patient",
     "todayList": "Today's Appointments List",
     "todayListDesc": "Everyone booked for today, with the type of visit",
-    "noToday": "No appointments today"
+    "noToday": "No appointments today",
+    "dailyBusiness": "Daily Business",
+    "dailyBusinessDesc": "Money collected, bills made and patients seen in a day",
+    "chooseDay": "Choose a day",
+    "collected": "Collected",
+    "billsMade": "{count, plural, one {# bill made} other {# bills made}}",
+    "patientsSeen": "Patients seen",
+    "seenOfBooked": "{seen} of {booked}",
+    "newPatients": "New patients",
+    "refunded": "Refunded: {amount}"
   },
   "pay": {
     "createFailed": "Failed to create payment",

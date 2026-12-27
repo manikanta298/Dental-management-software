@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import prisma from '@/lib/prisma'
-import { startOfDay, endOfDay, startOfMonth, endOfMonth, subDays, subMonths } from 'date-fns'
+import { startOfMonth, endOfMonth, subDays, subMonths } from 'date-fns'
 import { logger } from '@/lib/logger'
 import { ceilToUTCDay } from '@/lib/date-column'
+import { clinicDay } from '@/lib/clinic-day'
 import { translateError } from '@/lib/i18n/api-messages'
 
 // Helper function to convert BigInt to Number in query results
@@ -34,8 +35,11 @@ export async function GET(req: NextRequest) {
 
   try {
     const now = new Date()
-    const todayStart = startOfDay(now)
-    const todayEnd = endOfDay(now)
+    const hospital = await prisma.hospital.findUnique({
+      where: { id: hospitalId },
+      select: { timezone: true },
+    })
+    const today = clinicDay(hospital?.timezone || 'Asia/Kolkata', null, now)!
     const monthStart = startOfMonth(now)
     const monthEnd = endOfMonth(now)
     const last7DaysStart = subDays(now, 6)
@@ -66,10 +70,8 @@ export async function GET(req: NextRequest) {
         prisma.appointment.count({
           where: {
             hospitalId,
-            scheduledDate: {
-              gte: todayStart,
-              lte: todayEnd,
-            },
+            status: { notIn: ['CANCELLED', 'RESCHEDULED'] },
+            scheduledDate: today.date,
           },
         }),
 
@@ -101,10 +103,7 @@ export async function GET(req: NextRequest) {
           where: {
             hospitalId,
             status: 'COMPLETED',
-            scheduledDate: {
-              gte: todayStart,
-              lte: todayEnd,
-            },
+            scheduledDate: today.date,
           },
         }),
 
@@ -114,10 +113,7 @@ export async function GET(req: NextRequest) {
           where: {
             hospitalId,
             status: { in: ['SCHEDULED', 'CONFIRMED', 'CHECKED_IN', 'IN_PROGRESS'] },
-            scheduledDate: {
-              gte: todayStart,
-              lte: todayEnd,
-            },
+            scheduledDate: today.date,
           },
         }),
 
@@ -140,10 +136,7 @@ export async function GET(req: NextRequest) {
         prisma.payment.aggregate({
           where: {
             hospitalId,
-            createdAt: {
-              gte: todayStart,
-              lte: todayEnd,
-            },
+            createdAt: { gte: today.start, lt: today.end },
             status: 'COMPLETED',
           },
           _sum: {
@@ -151,14 +144,14 @@ export async function GET(req: NextRequest) {
           },
         }),
 
-        // Pending payments
+        // Pending payments: what is still owed, not the full bill
         prisma.invoice.aggregate({
           where: {
             hospitalId,
-            status: { in: ['PENDING', 'PARTIALLY_PAID'] },
+            status: { in: ['PENDING', 'PARTIALLY_PAID', 'OVERDUE'] },
           },
           _sum: {
-            totalAmount: true,
+            balanceAmount: true,
           },
         }),
 
@@ -377,7 +370,7 @@ export async function GET(req: NextRequest) {
         thisMonthRevenue: Number(thisMonthRevenue._sum.amount || 0),
         todayRevenue: Number(todayRevenue._sum.amount || 0),
         revenueGrowth: parseFloat(revenueGrowth.toFixed(1)),
-        pendingPayments: Number(pendingPayments._sum.totalAmount || 0),
+        pendingPayments: Number(pendingPayments._sum.balanceAmount || 0),
         totalRevenue: Number(totalRevenue._sum.amount || 0),
       },
       charts: {
