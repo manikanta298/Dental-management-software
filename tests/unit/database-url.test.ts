@@ -25,7 +25,12 @@ describe('pgPoolConfig', () => {
 
   it('decodes percent-encoded credentials and database name', () => {
     const config = pgPoolConfig('postgresql://us%40er:p%2Fa%3Ass%23@h:5433/my%2Ddb')
-    expect(config).toMatchObject({ user: 'us@er', password: 'p/a:ss#', database: 'my-db', port: 5433 })
+    expect(config).toMatchObject({
+      user: 'us@er',
+      password: 'p/a:ss#',
+      database: 'my-db',
+      port: 5433,
+    })
   })
 
   it('accepts bracketed IPv6 hosts and postgres:// URLs', () => {

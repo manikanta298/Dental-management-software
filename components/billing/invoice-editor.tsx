@@ -68,9 +68,25 @@ interface UnbilledTreatment {
   taxable: boolean
 }
 
+interface TreatmentPackage {
+  id: string
+  name: string
+  price: number | string
+  sittings: number
+  taxable: boolean
+}
+
+interface PricedProcedure {
+  id: string
+  code: string
+  name: string
+  basePrice: number | string
+}
+
 interface InvoiceItem {
   id: string
   treatmentId: string | null
+  packageId?: string | null
   description: string
   quantity: number
   unitPrice: number
@@ -78,6 +94,16 @@ interface InvoiceItem {
 }
 
 const DAY_MS = 86_400_000
+
+const packageItem = (p: TreatmentPackage): InvoiceItem => ({
+  id: `package-${p.id}-${Date.now()}`,
+  treatmentId: null,
+  packageId: p.id,
+  description: p.name,
+  quantity: 1,
+  unitPrice: Number(p.price),
+  taxable: p.taxable,
+})
 
 /**
  * The invoice form: a new invoice (/billing/invoices/new), or a draft when
@@ -89,6 +115,7 @@ export function InvoiceEditor({ invoiceId }: { invoiceId?: string }) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const preSelectedPatientId = searchParams.get('patientId')
+  const preSelectedPackageId = searchParams.get('packageId')
 
   const t = useTranslations('billing.invoiceNew')
   const tInv = useTranslations('billing.invoice')
@@ -109,6 +136,10 @@ export function InvoiceEditor({ invoiceId }: { invoiceId?: string }) {
   // Unbilled treatments
   const [unbilledTreatments, setUnbilledTreatments] = useState<UnbilledTreatment[]>([])
   const [loadingTreatments, setLoadingTreatments] = useState(false)
+
+  // Price list
+  const [packages, setPackages] = useState<TreatmentPackage[]>([])
+  const [procedures, setProcedures] = useState<PricedProcedure[]>([])
 
   // Invoice items
   const [items, setItems] = useState<InvoiceItem[]>([])
@@ -168,12 +199,10 @@ export function InvoiceEditor({ invoiceId }: { invoiceId?: string }) {
     if (preSelectedPatientId) {
       const fetchPatient = async () => {
         try {
-          const response = await fetch(`/api/patients?search=${preSelectedPatientId}`)
+          const response = await fetch(`/api/patients/${preSelectedPatientId}`)
           if (!response.ok) throw new Error('Failed to fetch patient')
           const data = await response.json()
-          if (data.patients.length > 0) {
-            setSelectedPatient(data.patients[0])
-          }
+          if (data.patient) setSelectedPatient(data.patient)
         } catch (error) {
           console.error('Error fetching patient:', error)
         }
@@ -181,6 +210,29 @@ export function InvoiceEditor({ invoiceId }: { invoiceId?: string }) {
       fetchPatient()
     }
   }, [preSelectedPatientId])
+
+  // The clinic's set prices. A package chosen on the billing page is added once.
+  useEffect(() => {
+    fetch('/api/packages')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const list: TreatmentPackage[] = Array.isArray(data?.packages) ? data.packages : []
+        setPackages(list)
+        const chosen = !invoiceId && list.find((p) => p.id === preSelectedPackageId)
+        if (chosen) {
+          setItems((current) =>
+            current.some((item) => item.packageId === chosen.id)
+              ? current
+              : [...current, packageItem(chosen)]
+          )
+        }
+      })
+      .catch((error) => console.error('Error fetching packages:', error))
+    fetch('/api/procedures?all=true&isActive=true')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setProcedures(Array.isArray(data?.procedures) ? data.procedures : []))
+      .catch((error) => console.error('Error fetching procedures:', error))
+  }, [invoiceId, preSelectedPackageId])
 
   // Fetch unbilled treatments when patient is selected
   useEffect(() => {
@@ -221,6 +273,7 @@ export function InvoiceEditor({ invoiceId }: { invoiceId?: string }) {
           invoice.items.map((item: any) => ({
             id: item.id,
             treatmentId: item.treatmentId,
+            packageId: item.packageId ?? undefined,
             description: item.description,
             quantity: Number(item.quantity),
             unitPrice: Number(item.unitPrice),
@@ -261,7 +314,8 @@ export function InvoiceEditor({ invoiceId }: { invoiceId?: string }) {
     setSelectedPatient(patient)
     setPatientSearch('')
     setShowPatientDropdown(false)
-    setItems([]) // Clear items when patient changes
+    // Treatments belong to the patient they were done for; the rest can stay.
+    setItems((current) => current.filter((item) => !item.treatmentId))
   }
 
   const addTreatmentToInvoice = (treatment: UnbilledTreatment) => {
@@ -274,6 +328,27 @@ export function InvoiceEditor({ invoiceId }: { invoiceId?: string }) {
       taxable: treatment.taxable,
     }
     setItems([...items, newItem])
+  }
+
+  const addPackage = (id: string) => {
+    const chosen = packages.find((p) => p.id === id)
+    if (chosen) setItems([...items, packageItem(chosen)])
+  }
+
+  const addProcedure = (id: string) => {
+    const chosen = procedures.find((p) => p.id === id)
+    if (!chosen) return
+    setItems([
+      ...items,
+      {
+        id: `item-${Date.now()}`,
+        treatmentId: null,
+        description: `${chosen.name} (${chosen.code})`,
+        quantity: 1,
+        unitPrice: Number(chosen.basePrice),
+        taxable: true,
+      },
+    ])
   }
 
   const addCustomItem = () => {
@@ -334,6 +409,7 @@ export function InvoiceEditor({ invoiceId }: { invoiceId?: string }) {
           body: JSON.stringify({
             items: items.map((item) => ({
               treatmentId: item.treatmentId,
+              packageId: item.packageId,
               description: item.description,
               quantity: item.quantity,
               unitPrice: item.unitPrice,
@@ -364,6 +440,7 @@ export function InvoiceEditor({ invoiceId }: { invoiceId?: string }) {
           patientId: selectedPatient.id,
           items: items.map((item) => ({
             treatmentId: item.treatmentId,
+            packageId: item.packageId,
             description: item.description,
             quantity: item.quantity,
             unitPrice: item.unitPrice,
@@ -559,6 +636,53 @@ export function InvoiceEditor({ invoiceId }: { invoiceId?: string }) {
                       </div>
                     ))}
                   </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Price list: packages and procedures with their set prices */}
+          {(packages.length > 0 || procedures.length > 0) && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('priceList')}</CardTitle>
+                <CardDescription>{t('priceListDesc')}</CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-4 md:grid-cols-2">
+                {packages.length > 0 && (
+                  <Select value="" onValueChange={addPackage}>
+                    <SelectTrigger aria-label={t('addPackage')}>
+                      <SelectValue placeholder={t('addPackage')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {packages.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {t('packageOption', {
+                            name: p.name,
+                            count: p.sittings,
+                            price: formatCurrency(Number(p.price)),
+                          })}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+                {procedures.length > 0 && (
+                  <Select value="" onValueChange={addProcedure}>
+                    <SelectTrigger aria-label={t('addProcedure')}>
+                      <SelectValue placeholder={t('addProcedure')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {procedures.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {t('procedureOption', {
+                            name: p.name,
+                            price: formatCurrency(Number(p.basePrice)),
+                          })}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 )}
               </CardContent>
             </Card>

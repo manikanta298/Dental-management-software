@@ -4,6 +4,7 @@ import { requireAuthAndRole } from '@/lib/api-helpers'
 import { createRoom } from '@/lib/services/video.service'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { getPatientPackages } from '@/lib/packages'
 
 // Generate unique appointment number for the hospital
 async function generateAppointmentNo(hospitalId: string): Promise<string> {
@@ -194,6 +195,7 @@ export async function POST(request: NextRequest) {
       chiefComplaint,
       notes,
       isVirtual = false,
+      packageItemId,
     } = body
 
     // Validate required fields
@@ -272,6 +274,25 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // A visit on a package uses one of its sittings
+    if (packageItemId) {
+      const bought = (await getPatientPackages(hospitalId, patientId)).find(
+        (p) => p.id === packageItemId
+      )
+      if (!bought) {
+        return NextResponse.json(
+          { error: await translateError('Package not found') },
+          { status: 404 }
+        )
+      }
+      if (bought.available < 1) {
+        return NextResponse.json(
+          { error: await translateError('No sittings left to book on this package') },
+          { status: 400 }
+        )
+      }
+    }
+
     // Generate appointment number for this hospital
     const appointmentNo = await generateAppointmentNo(hospitalId)
 
@@ -291,6 +312,7 @@ export async function POST(request: NextRequest) {
         chiefComplaint,
         notes,
         isVirtual: !!isVirtual,
+        ...(packageItemId ? { packageItemId } : {}),
         status: 'SCHEDULED',
       },
       include: {

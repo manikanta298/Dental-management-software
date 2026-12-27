@@ -44,8 +44,10 @@ import {
   getPatientName,
   getDoctorName,
 } from '@/lib/appointment-utils'
+import type { PatientPackage } from '@/lib/packages'
 
 interface Appointment {
+  packageItemId: string | null
   id: string
   appointmentNo: string
   scheduledDate: string
@@ -119,6 +121,7 @@ export default function AppointmentDetailsPage({ params }: { params: Promise<{ i
   const [appointment, setAppointment] = useState<Appointment | null>(null)
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState(false)
+  const [packages, setPackages] = useState<PatientPackage[]>([])
 
   // Cancel dialog
   const [showCancelDialog, setShowCancelDialog] = useState(false)
@@ -141,6 +144,17 @@ export default function AppointmentDetailsPage({ params }: { params: Promise<{ i
   useEffect(() => {
     fetchAppointment()
   }, [id])
+
+  // Sittings left change as visits are completed or cancelled.
+  const patientId = appointment?.patient?.id
+  const currentStatus = appointment?.status
+  useEffect(() => {
+    if (!patientId) return
+    fetch(`/api/patients/${patientId}/packages`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setPackages(Array.isArray(data?.packages) ? data.packages : []))
+      .catch((error) => console.error('Error fetching packages:', error))
+  }, [patientId, currentStatus])
 
   const handleCheckIn = async () => {
     try {
@@ -392,6 +406,30 @@ export default function AppointmentDetailsPage({ params }: { params: Promise<{ i
                 {getPriorityBadge(appointment.priority)}
               </div>
             </div>
+
+            {packages.length > 0 && (
+              <>
+                <Separator />
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">{t('package')}</p>
+                  {packages.map((p) => (
+                    <div key={p.id} className="flex items-center justify-between gap-4 text-sm">
+                      <span className={p.id === appointment.packageItemId ? 'font-semibold' : ''}>
+                        {p.name}
+                      </span>
+                      <span className="text-right">
+                        {t('sittings', { remaining: p.remaining, total: p.total })}
+                        {p.booked > 0 && (
+                          <span className="block text-xs text-muted-foreground">
+                            {t('otherBooked', { count: p.booked })}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
 
             {(appointment.checkedInAt || appointment.checkedOutAt) && (
               <>

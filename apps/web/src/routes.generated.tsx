@@ -124,6 +124,9 @@ export const router = createBrowserRouter([
             { index: true, ErrorBoundary: RouteError, lazy: page(() => import("./app/(dashboard)/billing/invoices/new/page")) },
           ] },
         ] },
+        { path: "packages", children: [
+          { index: true, ErrorBoundary: RouteError, lazy: page(() => import("./app/(dashboard)/billing/packages/page")) },
+        ] },
         { path: "payment-plans", children: [
           { index: true, ErrorBoundary: RouteError, lazy: page(() => import("./app/(dashboard)/billing/payment-plans/page")) },
           { path: ":id", children: [

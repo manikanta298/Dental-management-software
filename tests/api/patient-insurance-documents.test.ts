@@ -26,7 +26,8 @@ vi.mock('path', async (importOriginal) => {
 })
 
 const insuranceModule = await import('@/apps/api/src/routes/patients/[id]/insurance/route')
-const docDetailModule = await import('@/apps/api/src/routes/patients/[id]/documents/[documentId]/route')
+const docDetailModule =
+  await import('@/apps/api/src/routes/patients/[id]/documents/[documentId]/route')
 const docListModule = await import('@/apps/api/src/routes/patients/[id]/documents/route')
 
 function makeInsuranceRequest(method: string, body?: any) {

@@ -5,6 +5,7 @@ import { calculateInvoiceTotals } from '@/lib/billing-utils'
 import { DiscountType, InvoiceStatus } from '@/lib/generated/prisma/enums'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { packageFieldsForItems } from '@/lib/packages'
 
 // GET - Get single invoice with full details
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -171,6 +172,27 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
     // Recalculate totals if items are being updated
     if (items && items.length > 0) {
+      const packageFields = await packageFieldsForItems(hospitalId, items)
+      if (!packageFields) {
+        return NextResponse.json(
+          { error: await translateError('Package not found') },
+          { status: 404 }
+        )
+      }
+
+      // Items are replaced below, which would detach visits booked on a package.
+      if (existingInvoice.status !== 'DRAFT') {
+        const visits = await prisma.appointment.count({
+          where: { hospitalId, packageItem: { invoiceId: id } },
+        })
+        if (visits > 0) {
+          return NextResponse.json(
+            { error: await translateError('Appointments are booked on a package in this invoice') },
+            { status: 400 }
+          )
+        }
+      }
+
       const calculatedTotals = calculateInvoiceTotals(
         items.map((item: any) => ({
           quantity: item.quantity,
@@ -211,7 +233,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       })
 
       await prisma.invoiceItem.createMany({
-        data: items.map((item: any) => ({
+        data: items.map((item: any, index: number) => ({
           invoiceId: id,
           treatmentId: item.treatmentId || null,
           description: item.description,
@@ -219,6 +241,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
           unitPrice: item.unitPrice,
           amount: item.quantity * item.unitPrice,
           taxable: item.taxable !== false,
+          ...packageFields[index],
         })),
       })
     }

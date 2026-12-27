@@ -28,7 +28,10 @@ vi.mock('@/lib/email-helpers', () => ({
 // ── Imports (after mocks) ────────────────────────────────────────────────────
 
 import { POST as signupPOST } from '@/apps/api/src/routes/public/signup/route'
-import { POST as verifyPOST, GET as verifyGET } from '@/apps/api/src/routes/public/verify-email/route'
+import {
+  POST as verifyPOST,
+  GET as verifyGET,
+} from '@/apps/api/src/routes/public/verify-email/route'
 import { prisma } from '@/lib/prisma'
 import { sendVerificationEmail } from '@/lib/email-helpers'
 

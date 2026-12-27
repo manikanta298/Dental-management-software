@@ -870,7 +870,13 @@
       "errNoItems": "Please add at least one item to the invoice",
       "errDescription": "All items must have a description",
       "errQuantity": "Quantity must be greater than 0",
-      "errUnitPrice": "Unit price cannot be negative"
+      "errUnitPrice": "Unit price cannot be negative",
+      "priceList": "Price list",
+      "priceListDesc": "Pick a package or procedure and its set price is filled in",
+      "addPackage": "Add a package",
+      "addProcedure": "Add a procedure",
+      "packageOption": "{name} · {count, plural, one {# sitting} other {# sittings}} · {price}",
+      "procedureOption": "{name} · {price}"
     },
     "dashboard": {
       "title": "Billing & Finance",
@@ -934,7 +940,16 @@
       "completed": "Completed",
       "defaulted": "Defaulted",
       "outstandingEmi": "Outstanding EMI",
-      "createPlan": "Create New Payment Plan"
+      "createPlan": "Create New Payment Plan",
+      "packages": "Packages",
+      "packagesDesc": "Fixed prices for a set of sittings",
+      "managePackages": "View packages",
+      "noPackages": "No packages yet",
+      "recentPatients": "Recent Patients",
+      "recentPatientsDesc": "Newest patients first",
+      "noPatients": "No patients yet",
+      "bill": "Bill",
+      "sittingsCount": "{count, plural, one {# sitting} other {# sittings}}"
     },
     "invoiceEdit": {
       "title": "Edit Invoice {number}",
@@ -1042,6 +1057,31 @@
       "errSettled": "Enter the amount received.",
       "cancel": "Cancel",
       "save": "Save"
+    },
+    "packages": {
+      "title": "Packages",
+      "subtitle": "Treatment packages with a fixed price and number of sittings",
+      "add": "New package",
+      "edit": "Edit package",
+      "name": "Name",
+      "description": "Description",
+      "price": "Price",
+      "sittings": "Sittings",
+      "taxable": "Taxable",
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Hidden",
+      "activate": "Show",
+      "deactivate": "Hide",
+      "save": "Save",
+      "cancel": "Cancel",
+      "loading": "Loading packages...",
+      "empty": "No packages yet",
+      "loadError": "Could not load packages",
+      "saveError": "Could not save the package",
+      "invalid": "Enter a name, a price and at least one sitting",
+      "bill": "Bill this package",
+      "soldNote": "Changes apply to new sales only. Packages already sold keep their price and sittings."
     }
   },
   "patients": {
@@ -1405,7 +1445,11 @@
       "selectDateError": "Please select a date",
       "selectTimeError": "Please select a time slot",
       "noSlotsAvailable": "No slots available",
-      "createFailed": "Failed to create appointment"
+      "createFailed": "Failed to create appointment",
+      "package": "Package",
+      "noPackage": "Not part of a package",
+      "sittingsLeft": "{name}: {remaining} of {total} sittings remaining",
+      "packageFull": "{name}: no sittings left to book"
     },
     "detail": {
       "notFound": "Appointment not found",
@@ -1453,7 +1497,10 @@
       "cancellationReason": "Cancellation Reason",
       "cancellationPlaceholder": "Enter reason for cancellation",
       "keepAppointment": "Keep Appointment",
-      "cancelAppointment": "Cancel Appointment"
+      "cancelAppointment": "Cancel Appointment",
+      "package": "Package",
+      "sittings": "{remaining} of {total} sittings remaining",
+      "otherBooked": "{count} booked"
     },
     "edit": {
       "title": "Edit Appointment",
@@ -2316,7 +2363,20 @@
     "createInvoice": "Create Invoice",
     "billPatient": "Bill patient",
     "viewReports": "View Reports",
-    "analytics": "Analytics"
+    "analytics": "Analytics",
+    "newPatient": "New Patient",
+    "todayList": "Today's Appointments List",
+    "todayListDesc": "Everyone booked for today, with the type of visit",
+    "noToday": "No appointments today",
+    "dailyBusiness": "Daily Business",
+    "dailyBusinessDesc": "Money collected, bills made and patients seen in a day",
+    "chooseDay": "Choose a day",
+    "collected": "Collected",
+    "billsMade": "{count, plural, one {# bill made} other {# bills made}}",
+    "patientsSeen": "Patients seen",
+    "seenOfBooked": "{seen} of {booked}",
+    "newPatients": "New patients",
+    "refunded": "Refunded: {amount}"
   },
   "pay": {
     "createFailed": "Failed to create payment",
@@ -5378,7 +5438,8 @@
     "Forms": "Forms",
     "Integrations": "Integrations",
     "Pricing Advisor": "Pricing Advisor",
-    "Data Import": "Data Import"
+    "Data Import": "Data Import",
+    "Packages": "Packages"
   },
   "layout": {
     "collapseSidebar": "Collapse sidebar",

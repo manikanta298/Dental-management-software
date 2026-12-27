@@ -58,167 +58,171 @@ import * as r54 from './routes/cron/inventory/route'
 import * as r55 from './routes/cron/outbox/route'
 import * as r56 from './routes/cron/recall/route'
 import * as r57 from './routes/cron/reminders/route'
-import * as r58 from './routes/dashboard/stats/route'
-import * as r59 from './routes/data-import/[id]/route'
-import * as r60 from './routes/data-import/ai-mapping/route'
-import * as r61 from './routes/data-import/commit/route'
-import * as r62 from './routes/data-import/upload/route'
-import * as r63 from './routes/data-import/validate/route'
-import * as r64 from './routes/dental-chart/[id]/route'
-import * as r65 from './routes/dental-chart/route'
-import * as r66 from './routes/devices/data/route'
-import * as r67 from './routes/devices/register/route'
-import * as r68 from './routes/devices/status/route'
-import * as r69 from './routes/forms/[id]/pdf/route'
-import * as r70 from './routes/forms/[id]/route'
-import * as r71 from './routes/forms/[id]/verify/route'
-import * as r72 from './routes/forms/route'
-import * as r73 from './routes/health/route'
-import * as r74 from './routes/insurance-claims/[id]/route'
-import * as r75 from './routes/insurance-claims/route'
-import * as r76 from './routes/insurance-providers/[id]/route'
-import * as r77 from './routes/insurance-providers/route'
-import * as r78 from './routes/integrations/google-calendar/auth/route'
-import * as r79 from './routes/integrations/google-calendar/callback/route'
-import * as r80 from './routes/integrations/google-calendar/disconnect/route'
-import * as r81 from './routes/integrations/google-calendar/sync/route'
-import * as r82 from './routes/integrations/outlook-calendar/auth/route'
-import * as r83 from './routes/integrations/outlook-calendar/callback/route'
-import * as r84 from './routes/integrations/outlook-calendar/disconnect/route'
-import * as r85 from './routes/integrations/outlook-calendar/sync/route'
-import * as r86 from './routes/inventory/alerts/route'
-import * as r87 from './routes/inventory/categories/route'
-import * as r88 from './routes/inventory/items/[id]/route'
-import * as r89 from './routes/inventory/items/route'
-import * as r90 from './routes/inventory/reports/route'
-import * as r91 from './routes/inventory/suppliers/[id]/route'
-import * as r92 from './routes/inventory/suppliers/route'
-import * as r93 from './routes/inventory/transactions/route'
-import * as r94 from './routes/invoices/[id]/payments/route'
-import * as r95 from './routes/invoices/[id]/route'
-import * as r96 from './routes/invoices/route'
-import * as r97 from './routes/lab-orders/[id]/route'
-import * as r98 from './routes/lab-orders/[id]/status/route'
-import * as r99 from './routes/lab-orders/route'
-import * as r100 from './routes/lab-vendors/[id]/route'
-import * as r101 from './routes/lab-vendors/route'
-import * as r102 from './routes/loaders/boot/route'
-import * as r103 from './routes/loaders/dashboard-layout/route'
-import * as r104 from './routes/loaders/onboarding-layout/route'
-import * as r105 from './routes/loaders/pay/[token]/route'
-import * as r106 from './routes/loaders/portal-layout/route'
-import * as r107 from './routes/loaders/portal-profile/route'
-import * as r108 from './routes/loaders/root/route'
-import * as r109 from './routes/loaders/settings-profile/route'
-import * as r110 from './routes/loyalty/route'
-import * as r111 from './routes/medications/[id]/route'
-import * as r112 from './routes/medications/categories/route'
-import * as r113 from './routes/medications/route'
-import * as r114 from './routes/memberships/enroll/route'
-import * as r115 from './routes/memberships/plans/[id]/route'
-import * as r116 from './routes/memberships/plans/route'
-import * as r117 from './routes/notifications/register-device/route'
-import * as r118 from './routes/notifications/route'
-import * as r119 from './routes/onboarding/route'
-import * as r120 from './routes/password-policy/route'
-import * as r121 from './routes/patient-portal/appointments/route'
-import * as r122 from './routes/patient-portal/auth/logout/route'
-import * as r123 from './routes/patient-portal/auth/send-otp/route'
-import * as r124 from './routes/patient-portal/auth/verify-otp/route'
-import * as r125 from './routes/patient-portal/bills/route'
-import * as r126 from './routes/patient-portal/dashboard/route'
-import * as r127 from './routes/patient-portal/doctors/route'
-import * as r128 from './routes/patient-portal/forms/[id]/route'
-import * as r129 from './routes/patient-portal/forms/route'
-import * as r130 from './routes/patient-portal/prescriptions/route'
-import * as r131 from './routes/patient-portal/profile/route'
-import * as r132 from './routes/patient-portal/records/route'
-import * as r133 from './routes/patient-portal/slots/route'
-import * as r134 from './routes/patient-portal/upload-photo/route'
-import * as r135 from './routes/patient-portal/video/[id]/route'
-import * as r136 from './routes/patients/[id]/documents/[documentId]/annotations/route'
-import * as r137 from './routes/patients/[id]/documents/[documentId]/route'
-import * as r138 from './routes/patients/[id]/documents/route'
-import * as r139 from './routes/patients/[id]/insurance/route'
-import * as r140 from './routes/patients/[id]/insurance/verify/route'
-import * as r141 from './routes/patients/[id]/route'
-import * as r142 from './routes/patients/[id]/timeline/route'
-import * as r143 from './routes/patients/route'
-import * as r144 from './routes/payment-plans/[id]/pay/route'
-import * as r145 from './routes/payment-plans/[id]/route'
-import * as r146 from './routes/payment-plans/route'
-import * as r147 from './routes/payments/[id]/refund/route'
-import * as r148 from './routes/payments/[id]/route'
-import * as r149 from './routes/payments/create-order/route'
-import * as r150 from './routes/payments/link/route'
-import * as r151 from './routes/payments/public-order/route'
-import * as r152 from './routes/payments/public-verify/route'
-import * as r153 from './routes/payments/route'
-import * as r154 from './routes/payments/verify/route'
-import * as r155 from './routes/pre-authorizations/[id]/route'
-import * as r156 from './routes/pre-authorizations/route'
-import * as r157 from './routes/prescriptions/[id]/route'
-import * as r158 from './routes/prescriptions/route'
-import * as r159 from './routes/procedures/[id]/route'
-import * as r160 from './routes/procedures/route'
-import * as r161 from './routes/public/[slug]/book/route'
-import * as r162 from './routes/public/[slug]/doctors/route'
-import * as r163 from './routes/public/[slug]/slots/route'
-import * as r164 from './routes/public/invite/accept/route'
-import * as r165 from './routes/public/signup/route'
-import * as r166 from './routes/public/verify-email/route'
-import * as r167 from './routes/ready/route'
-import * as r168 from './routes/referrals/[id]/route'
-import * as r169 from './routes/referrals/route'
-import * as r170 from './routes/reports/analytics/route'
-import * as r171 from './routes/reports/export/route'
-import * as r172 from './routes/search/route'
-import * as r173 from './routes/settings/audit-logs/route'
-import * as r174 from './routes/settings/backup/route'
-import * as r175 from './routes/settings/billing/gateway/route'
-import * as r176 from './routes/settings/clinic/logo/route'
-import * as r177 from './routes/settings/clinic/route'
-import * as r178 from './routes/settings/communications/route'
-import * as r179 from './routes/settings/communications/test/route'
-import * as r180 from './routes/settings/forms/[id]/route'
-import * as r181 from './routes/settings/forms/route'
-import * as r182 from './routes/settings/forms/seed/route'
-import * as r183 from './routes/settings/holidays/route'
-import * as r184 from './routes/settings/procedures/[id]/route'
-import * as r185 from './routes/settings/procedures/route'
-import * as r186 from './routes/settings/profile/route'
-import * as r187 from './routes/settings/route'
-import * as r188 from './routes/settings/security/route'
-import * as r189 from './routes/staff/[id]/documents/[documentId]/route'
-import * as r190 from './routes/staff/[id]/documents/route'
-import * as r191 from './routes/staff/[id]/performance/route'
-import * as r192 from './routes/staff/[id]/route'
-import * as r193 from './routes/staff/[id]/shifts/route'
-import * as r194 from './routes/staff/attendance/route'
-import * as r195 from './routes/staff/attendance/today/route'
-import * as r196 from './routes/staff/doctors/route'
-import * as r197 from './routes/staff/leaves/[id]/route'
-import * as r198 from './routes/staff/leaves/route'
-import * as r199 from './routes/staff/route'
-import * as r200 from './routes/staff-invites/[id]/route'
-import * as r201 from './routes/staff-invites/route'
-import * as r202 from './routes/sterilization/instruments/[id]/route'
-import * as r203 from './routes/sterilization/instruments/route'
-import * as r204 from './routes/sterilization/logs/route'
-import * as r205 from './routes/track/email/[id]/route'
-import * as r206 from './routes/treatment-plans/[id]/route'
-import * as r207 from './routes/treatment-plans/route'
-import * as r208 from './routes/treatments/[id]/complete/route'
-import * as r209 from './routes/treatments/[id]/route'
-import * as r210 from './routes/treatments/[id]/start/route'
-import * as r211 from './routes/treatments/route'
-import * as r212 from './routes/uploads/[...path]/route'
-import * as r213 from './routes/video/consultations/[id]/route'
-import * as r214 from './routes/video/consultations/route'
-import * as r215 from './routes/video/room/route'
-import * as r216 from './routes/video/token/route'
-import * as r217 from './routes/webhooks/payment/[provider]/route'
-import * as r218 from './routes/webhooks/route'
+import * as r58 from './routes/dashboard/daily/route'
+import * as r59 from './routes/dashboard/stats/route'
+import * as r60 from './routes/data-import/[id]/route'
+import * as r61 from './routes/data-import/ai-mapping/route'
+import * as r62 from './routes/data-import/commit/route'
+import * as r63 from './routes/data-import/upload/route'
+import * as r64 from './routes/data-import/validate/route'
+import * as r65 from './routes/dental-chart/[id]/route'
+import * as r66 from './routes/dental-chart/route'
+import * as r67 from './routes/devices/data/route'
+import * as r68 from './routes/devices/register/route'
+import * as r69 from './routes/devices/status/route'
+import * as r70 from './routes/forms/[id]/pdf/route'
+import * as r71 from './routes/forms/[id]/route'
+import * as r72 from './routes/forms/[id]/verify/route'
+import * as r73 from './routes/forms/route'
+import * as r74 from './routes/health/route'
+import * as r75 from './routes/insurance-claims/[id]/route'
+import * as r76 from './routes/insurance-claims/route'
+import * as r77 from './routes/insurance-providers/[id]/route'
+import * as r78 from './routes/insurance-providers/route'
+import * as r79 from './routes/integrations/google-calendar/auth/route'
+import * as r80 from './routes/integrations/google-calendar/callback/route'
+import * as r81 from './routes/integrations/google-calendar/disconnect/route'
+import * as r82 from './routes/integrations/google-calendar/sync/route'
+import * as r83 from './routes/integrations/outlook-calendar/auth/route'
+import * as r84 from './routes/integrations/outlook-calendar/callback/route'
+import * as r85 from './routes/integrations/outlook-calendar/disconnect/route'
+import * as r86 from './routes/integrations/outlook-calendar/sync/route'
+import * as r87 from './routes/inventory/alerts/route'
+import * as r88 from './routes/inventory/categories/route'
+import * as r89 from './routes/inventory/items/[id]/route'
+import * as r90 from './routes/inventory/items/route'
+import * as r91 from './routes/inventory/reports/route'
+import * as r92 from './routes/inventory/suppliers/[id]/route'
+import * as r93 from './routes/inventory/suppliers/route'
+import * as r94 from './routes/inventory/transactions/route'
+import * as r95 from './routes/invoices/[id]/payments/route'
+import * as r96 from './routes/invoices/[id]/route'
+import * as r97 from './routes/invoices/route'
+import * as r98 from './routes/lab-orders/[id]/route'
+import * as r99 from './routes/lab-orders/[id]/status/route'
+import * as r100 from './routes/lab-orders/route'
+import * as r101 from './routes/lab-vendors/[id]/route'
+import * as r102 from './routes/lab-vendors/route'
+import * as r103 from './routes/loaders/boot/route'
+import * as r104 from './routes/loaders/dashboard-layout/route'
+import * as r105 from './routes/loaders/onboarding-layout/route'
+import * as r106 from './routes/loaders/pay/[token]/route'
+import * as r107 from './routes/loaders/portal-layout/route'
+import * as r108 from './routes/loaders/portal-profile/route'
+import * as r109 from './routes/loaders/root/route'
+import * as r110 from './routes/loaders/settings-profile/route'
+import * as r111 from './routes/loyalty/route'
+import * as r112 from './routes/medications/[id]/route'
+import * as r113 from './routes/medications/categories/route'
+import * as r114 from './routes/medications/route'
+import * as r115 from './routes/memberships/enroll/route'
+import * as r116 from './routes/memberships/plans/[id]/route'
+import * as r117 from './routes/memberships/plans/route'
+import * as r118 from './routes/notifications/register-device/route'
+import * as r119 from './routes/notifications/route'
+import * as r120 from './routes/onboarding/route'
+import * as r121 from './routes/packages/[id]/route'
+import * as r122 from './routes/packages/route'
+import * as r123 from './routes/password-policy/route'
+import * as r124 from './routes/patient-portal/appointments/route'
+import * as r125 from './routes/patient-portal/auth/logout/route'
+import * as r126 from './routes/patient-portal/auth/send-otp/route'
+import * as r127 from './routes/patient-portal/auth/verify-otp/route'
+import * as r128 from './routes/patient-portal/bills/route'
+import * as r129 from './routes/patient-portal/dashboard/route'
+import * as r130 from './routes/patient-portal/doctors/route'
+import * as r131 from './routes/patient-portal/forms/[id]/route'
+import * as r132 from './routes/patient-portal/forms/route'
+import * as r133 from './routes/patient-portal/prescriptions/route'
+import * as r134 from './routes/patient-portal/profile/route'
+import * as r135 from './routes/patient-portal/records/route'
+import * as r136 from './routes/patient-portal/slots/route'
+import * as r137 from './routes/patient-portal/upload-photo/route'
+import * as r138 from './routes/patient-portal/video/[id]/route'
+import * as r139 from './routes/patients/[id]/documents/[documentId]/annotations/route'
+import * as r140 from './routes/patients/[id]/documents/[documentId]/route'
+import * as r141 from './routes/patients/[id]/documents/route'
+import * as r142 from './routes/patients/[id]/insurance/route'
+import * as r143 from './routes/patients/[id]/insurance/verify/route'
+import * as r144 from './routes/patients/[id]/packages/route'
+import * as r145 from './routes/patients/[id]/route'
+import * as r146 from './routes/patients/[id]/timeline/route'
+import * as r147 from './routes/patients/route'
+import * as r148 from './routes/payment-plans/[id]/pay/route'
+import * as r149 from './routes/payment-plans/[id]/route'
+import * as r150 from './routes/payment-plans/route'
+import * as r151 from './routes/payments/[id]/refund/route'
+import * as r152 from './routes/payments/[id]/route'
+import * as r153 from './routes/payments/create-order/route'
+import * as r154 from './routes/payments/link/route'
+import * as r155 from './routes/payments/public-order/route'
+import * as r156 from './routes/payments/public-verify/route'
+import * as r157 from './routes/payments/route'
+import * as r158 from './routes/payments/verify/route'
+import * as r159 from './routes/pre-authorizations/[id]/route'
+import * as r160 from './routes/pre-authorizations/route'
+import * as r161 from './routes/prescriptions/[id]/route'
+import * as r162 from './routes/prescriptions/route'
+import * as r163 from './routes/procedures/[id]/route'
+import * as r164 from './routes/procedures/route'
+import * as r165 from './routes/public/[slug]/book/route'
+import * as r166 from './routes/public/[slug]/doctors/route'
+import * as r167 from './routes/public/[slug]/slots/route'
+import * as r168 from './routes/public/invite/accept/route'
+import * as r169 from './routes/public/signup/route'
+import * as r170 from './routes/public/verify-email/route'
+import * as r171 from './routes/ready/route'
+import * as r172 from './routes/referrals/[id]/route'
+import * as r173 from './routes/referrals/route'
+import * as r174 from './routes/reports/analytics/route'
+import * as r175 from './routes/reports/export/route'
+import * as r176 from './routes/search/route'
+import * as r177 from './routes/settings/audit-logs/route'
+import * as r178 from './routes/settings/backup/route'
+import * as r179 from './routes/settings/billing/gateway/route'
+import * as r180 from './routes/settings/clinic/logo/route'
+import * as r181 from './routes/settings/clinic/route'
+import * as r182 from './routes/settings/communications/route'
+import * as r183 from './routes/settings/communications/test/route'
+import * as r184 from './routes/settings/forms/[id]/route'
+import * as r185 from './routes/settings/forms/route'
+import * as r186 from './routes/settings/forms/seed/route'
+import * as r187 from './routes/settings/holidays/route'
+import * as r188 from './routes/settings/procedures/[id]/route'
+import * as r189 from './routes/settings/procedures/route'
+import * as r190 from './routes/settings/profile/route'
+import * as r191 from './routes/settings/route'
+import * as r192 from './routes/settings/security/route'
+import * as r193 from './routes/staff/[id]/documents/[documentId]/route'
+import * as r194 from './routes/staff/[id]/documents/route'
+import * as r195 from './routes/staff/[id]/performance/route'
+import * as r196 from './routes/staff/[id]/route'
+import * as r197 from './routes/staff/[id]/shifts/route'
+import * as r198 from './routes/staff/attendance/route'
+import * as r199 from './routes/staff/attendance/today/route'
+import * as r200 from './routes/staff/doctors/route'
+import * as r201 from './routes/staff/leaves/[id]/route'
+import * as r202 from './routes/staff/leaves/route'
+import * as r203 from './routes/staff/route'
+import * as r204 from './routes/staff-invites/[id]/route'
+import * as r205 from './routes/staff-invites/route'
+import * as r206 from './routes/sterilization/instruments/[id]/route'
+import * as r207 from './routes/sterilization/instruments/route'
+import * as r208 from './routes/sterilization/logs/route'
+import * as r209 from './routes/track/email/[id]/route'
+import * as r210 from './routes/treatment-plans/[id]/route'
+import * as r211 from './routes/treatment-plans/route'
+import * as r212 from './routes/treatments/[id]/complete/route'
+import * as r213 from './routes/treatments/[id]/route'
+import * as r214 from './routes/treatments/[id]/start/route'
+import * as r215 from './routes/treatments/route'
+import * as r216 from './routes/uploads/[...path]/route'
+import * as r217 from './routes/video/consultations/[id]/route'
+import * as r218 from './routes/video/consultations/route'
+import * as r219 from './routes/video/room/route'
+import * as r220 from './routes/video/token/route'
+import * as r221 from './routes/webhooks/payment/[provider]/route'
+import * as r222 from './routes/webhooks/route'
 
 export const routes: MountedRoute[] = [
   { path: '/api/ai/analyze', module: r0 as unknown as RouteModule },
@@ -279,165 +283,169 @@ export const routes: MountedRoute[] = [
   { path: '/api/cron/outbox', module: r55 as unknown as RouteModule },
   { path: '/api/cron/recall', module: r56 as unknown as RouteModule },
   { path: '/api/cron/reminders', module: r57 as unknown as RouteModule },
-  { path: '/api/dashboard/stats', module: r58 as unknown as RouteModule },
-  { path: '/api/data-import/:id', module: r59 as unknown as RouteModule },
-  { path: '/api/data-import/ai-mapping', module: r60 as unknown as RouteModule },
-  { path: '/api/data-import/commit', module: r61 as unknown as RouteModule },
-  { path: '/api/data-import/upload', module: r62 as unknown as RouteModule },
-  { path: '/api/data-import/validate', module: r63 as unknown as RouteModule },
-  { path: '/api/dental-chart/:id', module: r64 as unknown as RouteModule },
-  { path: '/api/dental-chart', module: r65 as unknown as RouteModule },
-  { path: '/api/devices/data', module: r66 as unknown as RouteModule },
-  { path: '/api/devices/register', module: r67 as unknown as RouteModule },
-  { path: '/api/devices/status', module: r68 as unknown as RouteModule },
-  { path: '/api/forms/:id/pdf', module: r69 as unknown as RouteModule },
-  { path: '/api/forms/:id', module: r70 as unknown as RouteModule },
-  { path: '/api/forms/:id/verify', module: r71 as unknown as RouteModule },
-  { path: '/api/forms', module: r72 as unknown as RouteModule },
-  { path: '/api/health', module: r73 as unknown as RouteModule },
-  { path: '/api/insurance-claims/:id', module: r74 as unknown as RouteModule },
-  { path: '/api/insurance-claims', module: r75 as unknown as RouteModule },
-  { path: '/api/insurance-providers/:id', module: r76 as unknown as RouteModule },
-  { path: '/api/insurance-providers', module: r77 as unknown as RouteModule },
-  { path: '/api/integrations/google-calendar/auth', module: r78 as unknown as RouteModule },
-  { path: '/api/integrations/google-calendar/callback', module: r79 as unknown as RouteModule },
-  { path: '/api/integrations/google-calendar/disconnect', module: r80 as unknown as RouteModule },
-  { path: '/api/integrations/google-calendar/sync', module: r81 as unknown as RouteModule },
-  { path: '/api/integrations/outlook-calendar/auth', module: r82 as unknown as RouteModule },
-  { path: '/api/integrations/outlook-calendar/callback', module: r83 as unknown as RouteModule },
-  { path: '/api/integrations/outlook-calendar/disconnect', module: r84 as unknown as RouteModule },
-  { path: '/api/integrations/outlook-calendar/sync', module: r85 as unknown as RouteModule },
-  { path: '/api/inventory/alerts', module: r86 as unknown as RouteModule },
-  { path: '/api/inventory/categories', module: r87 as unknown as RouteModule },
-  { path: '/api/inventory/items/:id', module: r88 as unknown as RouteModule },
-  { path: '/api/inventory/items', module: r89 as unknown as RouteModule },
-  { path: '/api/inventory/reports', module: r90 as unknown as RouteModule },
-  { path: '/api/inventory/suppliers/:id', module: r91 as unknown as RouteModule },
-  { path: '/api/inventory/suppliers', module: r92 as unknown as RouteModule },
-  { path: '/api/inventory/transactions', module: r93 as unknown as RouteModule },
-  { path: '/api/invoices/:id/payments', module: r94 as unknown as RouteModule },
-  { path: '/api/invoices/:id', module: r95 as unknown as RouteModule },
-  { path: '/api/invoices', module: r96 as unknown as RouteModule },
-  { path: '/api/lab-orders/:id', module: r97 as unknown as RouteModule },
-  { path: '/api/lab-orders/:id/status', module: r98 as unknown as RouteModule },
-  { path: '/api/lab-orders', module: r99 as unknown as RouteModule },
-  { path: '/api/lab-vendors/:id', module: r100 as unknown as RouteModule },
-  { path: '/api/lab-vendors', module: r101 as unknown as RouteModule },
-  { path: '/api/loaders/boot', module: r102 as unknown as RouteModule },
-  { path: '/api/loaders/dashboard-layout', module: r103 as unknown as RouteModule },
-  { path: '/api/loaders/onboarding-layout', module: r104 as unknown as RouteModule },
-  { path: '/api/loaders/pay/:token', module: r105 as unknown as RouteModule },
-  { path: '/api/loaders/portal-layout', module: r106 as unknown as RouteModule },
-  { path: '/api/loaders/portal-profile', module: r107 as unknown as RouteModule },
-  { path: '/api/loaders/root', module: r108 as unknown as RouteModule },
-  { path: '/api/loaders/settings-profile', module: r109 as unknown as RouteModule },
-  { path: '/api/loyalty', module: r110 as unknown as RouteModule },
-  { path: '/api/medications/:id', module: r111 as unknown as RouteModule },
-  { path: '/api/medications/categories', module: r112 as unknown as RouteModule },
-  { path: '/api/medications', module: r113 as unknown as RouteModule },
-  { path: '/api/memberships/enroll', module: r114 as unknown as RouteModule },
-  { path: '/api/memberships/plans/:id', module: r115 as unknown as RouteModule },
-  { path: '/api/memberships/plans', module: r116 as unknown as RouteModule },
-  { path: '/api/notifications/register-device', module: r117 as unknown as RouteModule },
-  { path: '/api/notifications', module: r118 as unknown as RouteModule },
-  { path: '/api/onboarding', module: r119 as unknown as RouteModule },
-  { path: '/api/password-policy', module: r120 as unknown as RouteModule },
-  { path: '/api/patient-portal/appointments', module: r121 as unknown as RouteModule },
-  { path: '/api/patient-portal/auth/logout', module: r122 as unknown as RouteModule },
-  { path: '/api/patient-portal/auth/send-otp', module: r123 as unknown as RouteModule },
-  { path: '/api/patient-portal/auth/verify-otp', module: r124 as unknown as RouteModule },
-  { path: '/api/patient-portal/bills', module: r125 as unknown as RouteModule },
-  { path: '/api/patient-portal/dashboard', module: r126 as unknown as RouteModule },
-  { path: '/api/patient-portal/doctors', module: r127 as unknown as RouteModule },
-  { path: '/api/patient-portal/forms/:id', module: r128 as unknown as RouteModule },
-  { path: '/api/patient-portal/forms', module: r129 as unknown as RouteModule },
-  { path: '/api/patient-portal/prescriptions', module: r130 as unknown as RouteModule },
-  { path: '/api/patient-portal/profile', module: r131 as unknown as RouteModule },
-  { path: '/api/patient-portal/records', module: r132 as unknown as RouteModule },
-  { path: '/api/patient-portal/slots', module: r133 as unknown as RouteModule },
-  { path: '/api/patient-portal/upload-photo', module: r134 as unknown as RouteModule },
-  { path: '/api/patient-portal/video/:id', module: r135 as unknown as RouteModule },
-  { path: '/api/patients/:id/documents/:documentId/annotations', module: r136 as unknown as RouteModule },
-  { path: '/api/patients/:id/documents/:documentId', module: r137 as unknown as RouteModule },
-  { path: '/api/patients/:id/documents', module: r138 as unknown as RouteModule },
-  { path: '/api/patients/:id/insurance', module: r139 as unknown as RouteModule },
-  { path: '/api/patients/:id/insurance/verify', module: r140 as unknown as RouteModule },
-  { path: '/api/patients/:id', module: r141 as unknown as RouteModule },
-  { path: '/api/patients/:id/timeline', module: r142 as unknown as RouteModule },
-  { path: '/api/patients', module: r143 as unknown as RouteModule },
-  { path: '/api/payment-plans/:id/pay', module: r144 as unknown as RouteModule },
-  { path: '/api/payment-plans/:id', module: r145 as unknown as RouteModule },
-  { path: '/api/payment-plans', module: r146 as unknown as RouteModule },
-  { path: '/api/payments/:id/refund', module: r147 as unknown as RouteModule },
-  { path: '/api/payments/:id', module: r148 as unknown as RouteModule },
-  { path: '/api/payments/create-order', module: r149 as unknown as RouteModule },
-  { path: '/api/payments/link', module: r150 as unknown as RouteModule },
-  { path: '/api/payments/public-order', module: r151 as unknown as RouteModule },
-  { path: '/api/payments/public-verify', module: r152 as unknown as RouteModule },
-  { path: '/api/payments', module: r153 as unknown as RouteModule },
-  { path: '/api/payments/verify', module: r154 as unknown as RouteModule },
-  { path: '/api/pre-authorizations/:id', module: r155 as unknown as RouteModule },
-  { path: '/api/pre-authorizations', module: r156 as unknown as RouteModule },
-  { path: '/api/prescriptions/:id', module: r157 as unknown as RouteModule },
-  { path: '/api/prescriptions', module: r158 as unknown as RouteModule },
-  { path: '/api/procedures/:id', module: r159 as unknown as RouteModule },
-  { path: '/api/procedures', module: r160 as unknown as RouteModule },
-  { path: '/api/public/:slug/book', module: r161 as unknown as RouteModule },
-  { path: '/api/public/:slug/doctors', module: r162 as unknown as RouteModule },
-  { path: '/api/public/:slug/slots', module: r163 as unknown as RouteModule },
-  { path: '/api/public/invite/accept', module: r164 as unknown as RouteModule },
-  { path: '/api/public/signup', module: r165 as unknown as RouteModule },
-  { path: '/api/public/verify-email', module: r166 as unknown as RouteModule },
-  { path: '/api/ready', module: r167 as unknown as RouteModule },
-  { path: '/api/referrals/:id', module: r168 as unknown as RouteModule },
-  { path: '/api/referrals', module: r169 as unknown as RouteModule },
-  { path: '/api/reports/analytics', module: r170 as unknown as RouteModule },
-  { path: '/api/reports/export', module: r171 as unknown as RouteModule },
-  { path: '/api/search', module: r172 as unknown as RouteModule },
-  { path: '/api/settings/audit-logs', module: r173 as unknown as RouteModule },
-  { path: '/api/settings/backup', module: r174 as unknown as RouteModule },
-  { path: '/api/settings/billing/gateway', module: r175 as unknown as RouteModule },
-  { path: '/api/settings/clinic/logo', module: r176 as unknown as RouteModule },
-  { path: '/api/settings/clinic', module: r177 as unknown as RouteModule },
-  { path: '/api/settings/communications', module: r178 as unknown as RouteModule },
-  { path: '/api/settings/communications/test', module: r179 as unknown as RouteModule },
-  { path: '/api/settings/forms/:id', module: r180 as unknown as RouteModule },
-  { path: '/api/settings/forms', module: r181 as unknown as RouteModule },
-  { path: '/api/settings/forms/seed', module: r182 as unknown as RouteModule },
-  { path: '/api/settings/holidays', module: r183 as unknown as RouteModule },
-  { path: '/api/settings/procedures/:id', module: r184 as unknown as RouteModule },
-  { path: '/api/settings/procedures', module: r185 as unknown as RouteModule },
-  { path: '/api/settings/profile', module: r186 as unknown as RouteModule },
-  { path: '/api/settings', module: r187 as unknown as RouteModule },
-  { path: '/api/settings/security', module: r188 as unknown as RouteModule },
-  { path: '/api/staff/:id/documents/:documentId', module: r189 as unknown as RouteModule },
-  { path: '/api/staff/:id/documents', module: r190 as unknown as RouteModule },
-  { path: '/api/staff/:id/performance', module: r191 as unknown as RouteModule },
-  { path: '/api/staff/:id', module: r192 as unknown as RouteModule },
-  { path: '/api/staff/:id/shifts', module: r193 as unknown as RouteModule },
-  { path: '/api/staff/attendance', module: r194 as unknown as RouteModule },
-  { path: '/api/staff/attendance/today', module: r195 as unknown as RouteModule },
-  { path: '/api/staff/doctors', module: r196 as unknown as RouteModule },
-  { path: '/api/staff/leaves/:id', module: r197 as unknown as RouteModule },
-  { path: '/api/staff/leaves', module: r198 as unknown as RouteModule },
-  { path: '/api/staff', module: r199 as unknown as RouteModule },
-  { path: '/api/staff-invites/:id', module: r200 as unknown as RouteModule },
-  { path: '/api/staff-invites', module: r201 as unknown as RouteModule },
-  { path: '/api/sterilization/instruments/:id', module: r202 as unknown as RouteModule },
-  { path: '/api/sterilization/instruments', module: r203 as unknown as RouteModule },
-  { path: '/api/sterilization/logs', module: r204 as unknown as RouteModule },
-  { path: '/api/track/email/:id', module: r205 as unknown as RouteModule },
-  { path: '/api/treatment-plans/:id', module: r206 as unknown as RouteModule },
-  { path: '/api/treatment-plans', module: r207 as unknown as RouteModule },
-  { path: '/api/treatments/:id/complete', module: r208 as unknown as RouteModule },
-  { path: '/api/treatments/:id', module: r209 as unknown as RouteModule },
-  { path: '/api/treatments/:id/start', module: r210 as unknown as RouteModule },
-  { path: '/api/treatments', module: r211 as unknown as RouteModule },
-  { path: '/api/uploads/*path', catchAll: 'path', module: r212 as unknown as RouteModule },
-  { path: '/api/video/consultations/:id', module: r213 as unknown as RouteModule },
-  { path: '/api/video/consultations', module: r214 as unknown as RouteModule },
-  { path: '/api/video/room', module: r215 as unknown as RouteModule },
-  { path: '/api/video/token', module: r216 as unknown as RouteModule },
-  { path: '/api/webhooks/payment/:provider', module: r217 as unknown as RouteModule },
-  { path: '/api/webhooks', module: r218 as unknown as RouteModule },
+  { path: '/api/dashboard/daily', module: r58 as unknown as RouteModule },
+  { path: '/api/dashboard/stats', module: r59 as unknown as RouteModule },
+  { path: '/api/data-import/:id', module: r60 as unknown as RouteModule },
+  { path: '/api/data-import/ai-mapping', module: r61 as unknown as RouteModule },
+  { path: '/api/data-import/commit', module: r62 as unknown as RouteModule },
+  { path: '/api/data-import/upload', module: r63 as unknown as RouteModule },
+  { path: '/api/data-import/validate', module: r64 as unknown as RouteModule },
+  { path: '/api/dental-chart/:id', module: r65 as unknown as RouteModule },
+  { path: '/api/dental-chart', module: r66 as unknown as RouteModule },
+  { path: '/api/devices/data', module: r67 as unknown as RouteModule },
+  { path: '/api/devices/register', module: r68 as unknown as RouteModule },
+  { path: '/api/devices/status', module: r69 as unknown as RouteModule },
+  { path: '/api/forms/:id/pdf', module: r70 as unknown as RouteModule },
+  { path: '/api/forms/:id', module: r71 as unknown as RouteModule },
+  { path: '/api/forms/:id/verify', module: r72 as unknown as RouteModule },
+  { path: '/api/forms', module: r73 as unknown as RouteModule },
+  { path: '/api/health', module: r74 as unknown as RouteModule },
+  { path: '/api/insurance-claims/:id', module: r75 as unknown as RouteModule },
+  { path: '/api/insurance-claims', module: r76 as unknown as RouteModule },
+  { path: '/api/insurance-providers/:id', module: r77 as unknown as RouteModule },
+  { path: '/api/insurance-providers', module: r78 as unknown as RouteModule },
+  { path: '/api/integrations/google-calendar/auth', module: r79 as unknown as RouteModule },
+  { path: '/api/integrations/google-calendar/callback', module: r80 as unknown as RouteModule },
+  { path: '/api/integrations/google-calendar/disconnect', module: r81 as unknown as RouteModule },
+  { path: '/api/integrations/google-calendar/sync', module: r82 as unknown as RouteModule },
+  { path: '/api/integrations/outlook-calendar/auth', module: r83 as unknown as RouteModule },
+  { path: '/api/integrations/outlook-calendar/callback', module: r84 as unknown as RouteModule },
+  { path: '/api/integrations/outlook-calendar/disconnect', module: r85 as unknown as RouteModule },
+  { path: '/api/integrations/outlook-calendar/sync', module: r86 as unknown as RouteModule },
+  { path: '/api/inventory/alerts', module: r87 as unknown as RouteModule },
+  { path: '/api/inventory/categories', module: r88 as unknown as RouteModule },
+  { path: '/api/inventory/items/:id', module: r89 as unknown as RouteModule },
+  { path: '/api/inventory/items', module: r90 as unknown as RouteModule },
+  { path: '/api/inventory/reports', module: r91 as unknown as RouteModule },
+  { path: '/api/inventory/suppliers/:id', module: r92 as unknown as RouteModule },
+  { path: '/api/inventory/suppliers', module: r93 as unknown as RouteModule },
+  { path: '/api/inventory/transactions', module: r94 as unknown as RouteModule },
+  { path: '/api/invoices/:id/payments', module: r95 as unknown as RouteModule },
+  { path: '/api/invoices/:id', module: r96 as unknown as RouteModule },
+  { path: '/api/invoices', module: r97 as unknown as RouteModule },
+  { path: '/api/lab-orders/:id', module: r98 as unknown as RouteModule },
+  { path: '/api/lab-orders/:id/status', module: r99 as unknown as RouteModule },
+  { path: '/api/lab-orders', module: r100 as unknown as RouteModule },
+  { path: '/api/lab-vendors/:id', module: r101 as unknown as RouteModule },
+  { path: '/api/lab-vendors', module: r102 as unknown as RouteModule },
+  { path: '/api/loaders/boot', module: r103 as unknown as RouteModule },
+  { path: '/api/loaders/dashboard-layout', module: r104 as unknown as RouteModule },
+  { path: '/api/loaders/onboarding-layout', module: r105 as unknown as RouteModule },
+  { path: '/api/loaders/pay/:token', module: r106 as unknown as RouteModule },
+  { path: '/api/loaders/portal-layout', module: r107 as unknown as RouteModule },
+  { path: '/api/loaders/portal-profile', module: r108 as unknown as RouteModule },
+  { path: '/api/loaders/root', module: r109 as unknown as RouteModule },
+  { path: '/api/loaders/settings-profile', module: r110 as unknown as RouteModule },
+  { path: '/api/loyalty', module: r111 as unknown as RouteModule },
+  { path: '/api/medications/:id', module: r112 as unknown as RouteModule },
+  { path: '/api/medications/categories', module: r113 as unknown as RouteModule },
+  { path: '/api/medications', module: r114 as unknown as RouteModule },
+  { path: '/api/memberships/enroll', module: r115 as unknown as RouteModule },
+  { path: '/api/memberships/plans/:id', module: r116 as unknown as RouteModule },
+  { path: '/api/memberships/plans', module: r117 as unknown as RouteModule },
+  { path: '/api/notifications/register-device', module: r118 as unknown as RouteModule },
+  { path: '/api/notifications', module: r119 as unknown as RouteModule },
+  { path: '/api/onboarding', module: r120 as unknown as RouteModule },
+  { path: '/api/packages/:id', module: r121 as unknown as RouteModule },
+  { path: '/api/packages', module: r122 as unknown as RouteModule },
+  { path: '/api/password-policy', module: r123 as unknown as RouteModule },
+  { path: '/api/patient-portal/appointments', module: r124 as unknown as RouteModule },
+  { path: '/api/patient-portal/auth/logout', module: r125 as unknown as RouteModule },
+  { path: '/api/patient-portal/auth/send-otp', module: r126 as unknown as RouteModule },
+  { path: '/api/patient-portal/auth/verify-otp', module: r127 as unknown as RouteModule },
+  { path: '/api/patient-portal/bills', module: r128 as unknown as RouteModule },
+  { path: '/api/patient-portal/dashboard', module: r129 as unknown as RouteModule },
+  { path: '/api/patient-portal/doctors', module: r130 as unknown as RouteModule },
+  { path: '/api/patient-portal/forms/:id', module: r131 as unknown as RouteModule },
+  { path: '/api/patient-portal/forms', module: r132 as unknown as RouteModule },
+  { path: '/api/patient-portal/prescriptions', module: r133 as unknown as RouteModule },
+  { path: '/api/patient-portal/profile', module: r134 as unknown as RouteModule },
+  { path: '/api/patient-portal/records', module: r135 as unknown as RouteModule },
+  { path: '/api/patient-portal/slots', module: r136 as unknown as RouteModule },
+  { path: '/api/patient-portal/upload-photo', module: r137 as unknown as RouteModule },
+  { path: '/api/patient-portal/video/:id', module: r138 as unknown as RouteModule },
+  { path: '/api/patients/:id/documents/:documentId/annotations', module: r139 as unknown as RouteModule },
+  { path: '/api/patients/:id/documents/:documentId', module: r140 as unknown as RouteModule },
+  { path: '/api/patients/:id/documents', module: r141 as unknown as RouteModule },
+  { path: '/api/patients/:id/insurance', module: r142 as unknown as RouteModule },
+  { path: '/api/patients/:id/insurance/verify', module: r143 as unknown as RouteModule },
+  { path: '/api/patients/:id/packages', module: r144 as unknown as RouteModule },
+  { path: '/api/patients/:id', module: r145 as unknown as RouteModule },
+  { path: '/api/patients/:id/timeline', module: r146 as unknown as RouteModule },
+  { path: '/api/patients', module: r147 as unknown as RouteModule },
+  { path: '/api/payment-plans/:id/pay', module: r148 as unknown as RouteModule },
+  { path: '/api/payment-plans/:id', module: r149 as unknown as RouteModule },
+  { path: '/api/payment-plans', module: r150 as unknown as RouteModule },
+  { path: '/api/payments/:id/refund', module: r151 as unknown as RouteModule },
+  { path: '/api/payments/:id', module: r152 as unknown as RouteModule },
+  { path: '/api/payments/create-order', module: r153 as unknown as RouteModule },
+  { path: '/api/payments/link', module: r154 as unknown as RouteModule },
+  { path: '/api/payments/public-order', module: r155 as unknown as RouteModule },
+  { path: '/api/payments/public-verify', module: r156 as unknown as RouteModule },
+  { path: '/api/payments', module: r157 as unknown as RouteModule },
+  { path: '/api/payments/verify', module: r158 as unknown as RouteModule },
+  { path: '/api/pre-authorizations/:id', module: r159 as unknown as RouteModule },
+  { path: '/api/pre-authorizations', module: r160 as unknown as RouteModule },
+  { path: '/api/prescriptions/:id', module: r161 as unknown as RouteModule },
+  { path: '/api/prescriptions', module: r162 as unknown as RouteModule },
+  { path: '/api/procedures/:id', module: r163 as unknown as RouteModule },
+  { path: '/api/procedures', module: r164 as unknown as RouteModule },
+  { path: '/api/public/:slug/book', module: r165 as unknown as RouteModule },
+  { path: '/api/public/:slug/doctors', module: r166 as unknown as RouteModule },
+  { path: '/api/public/:slug/slots', module: r167 as unknown as RouteModule },
+  { path: '/api/public/invite/accept', module: r168 as unknown as RouteModule },
+  { path: '/api/public/signup', module: r169 as unknown as RouteModule },
+  { path: '/api/public/verify-email', module: r170 as unknown as RouteModule },
+  { path: '/api/ready', module: r171 as unknown as RouteModule },
+  { path: '/api/referrals/:id', module: r172 as unknown as RouteModule },
+  { path: '/api/referrals', module: r173 as unknown as RouteModule },
+  { path: '/api/reports/analytics', module: r174 as unknown as RouteModule },
+  { path: '/api/reports/export', module: r175 as unknown as RouteModule },
+  { path: '/api/search', module: r176 as unknown as RouteModule },
+  { path: '/api/settings/audit-logs', module: r177 as unknown as RouteModule },
+  { path: '/api/settings/backup', module: r178 as unknown as RouteModule },
+  { path: '/api/settings/billing/gateway', module: r179 as unknown as RouteModule },
+  { path: '/api/settings/clinic/logo', module: r180 as unknown as RouteModule },
+  { path: '/api/settings/clinic', module: r181 as unknown as RouteModule },
+  { path: '/api/settings/communications', module: r182 as unknown as RouteModule },
+  { path: '/api/settings/communications/test', module: r183 as unknown as RouteModule },
+  { path: '/api/settings/forms/:id', module: r184 as unknown as RouteModule },
+  { path: '/api/settings/forms', module: r185 as unknown as RouteModule },
+  { path: '/api/settings/forms/seed', module: r186 as unknown as RouteModule },
+  { path: '/api/settings/holidays', module: r187 as unknown as RouteModule },
+  { path: '/api/settings/procedures/:id', module: r188 as unknown as RouteModule },
+  { path: '/api/settings/procedures', module: r189 as unknown as RouteModule },
+  { path: '/api/settings/profile', module: r190 as unknown as RouteModule },
+  { path: '/api/settings', module: r191 as unknown as RouteModule },
+  { path: '/api/settings/security', module: r192 as unknown as RouteModule },
+  { path: '/api/staff/:id/documents/:documentId', module: r193 as unknown as RouteModule },
+  { path: '/api/staff/:id/documents', module: r194 as unknown as RouteModule },
+  { path: '/api/staff/:id/performance', module: r195 as unknown as RouteModule },
+  { path: '/api/staff/:id', module: r196 as unknown as RouteModule },
+  { path: '/api/staff/:id/shifts', module: r197 as unknown as RouteModule },
+  { path: '/api/staff/attendance', module: r198 as unknown as RouteModule },
+  { path: '/api/staff/attendance/today', module: r199 as unknown as RouteModule },
+  { path: '/api/staff/doctors', module: r200 as unknown as RouteModule },
+  { path: '/api/staff/leaves/:id', module: r201 as unknown as RouteModule },
+  { path: '/api/staff/leaves', module: r202 as unknown as RouteModule },
+  { path: '/api/staff', module: r203 as unknown as RouteModule },
+  { path: '/api/staff-invites/:id', module: r204 as unknown as RouteModule },
+  { path: '/api/staff-invites', module: r205 as unknown as RouteModule },
+  { path: '/api/sterilization/instruments/:id', module: r206 as unknown as RouteModule },
+  { path: '/api/sterilization/instruments', module: r207 as unknown as RouteModule },
+  { path: '/api/sterilization/logs', module: r208 as unknown as RouteModule },
+  { path: '/api/track/email/:id', module: r209 as unknown as RouteModule },
+  { path: '/api/treatment-plans/:id', module: r210 as unknown as RouteModule },
+  { path: '/api/treatment-plans', module: r211 as unknown as RouteModule },
+  { path: '/api/treatments/:id/complete', module: r212 as unknown as RouteModule },
+  { path: '/api/treatments/:id', module: r213 as unknown as RouteModule },
+  { path: '/api/treatments/:id/start', module: r214 as unknown as RouteModule },
+  { path: '/api/treatments', module: r215 as unknown as RouteModule },
+  { path: '/api/uploads/*path', catchAll: 'path', module: r216 as unknown as RouteModule },
+  { path: '/api/video/consultations/:id', module: r217 as unknown as RouteModule },
+  { path: '/api/video/consultations', module: r218 as unknown as RouteModule },
+  { path: '/api/video/room', module: r219 as unknown as RouteModule },
+  { path: '/api/video/token', module: r220 as unknown as RouteModule },
+  { path: '/api/webhooks/payment/:provider', module: r221 as unknown as RouteModule },
+  { path: '/api/webhooks', module: r222 as unknown as RouteModule },
 ]

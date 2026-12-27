@@ -21,7 +21,10 @@ vi.mock('@/lib/auth', () => ({
 
 // ── Imports (after mocks) ────────────────────────────────────────────────────
 
-import { GET as profileGET, PATCH as profilePATCH } from '@/apps/api/src/routes/settings/profile/route'
+import {
+  GET as profileGET,
+  PATCH as profilePATCH,
+} from '@/apps/api/src/routes/settings/profile/route'
 import {
   GET as portalProfileGET,
   PATCH as portalProfilePATCH,

@@ -1,4 +1,8 @@
-import express, { type Express, type Request as ExpressRequest, type Response as ExpressResponse } from 'express'
+import express, {
+  type Express,
+  type Request as ExpressRequest,
+  type Response as ExpressResponse,
+} from 'express'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { requestContext, type RequestContext } from './request-context'

@@ -17,7 +17,10 @@ vi.mock('@/lib/patient-auth', () => ({
 // ── Imports ──────────────────────────────────────────────────────────────────
 
 import { GET as recordsGET } from '@/apps/api/src/routes/patient-portal/records/route'
-import { GET as formsGET, POST as formsPOST } from '@/apps/api/src/routes/patient-portal/forms/route'
+import {
+  GET as formsGET,
+  POST as formsPOST,
+} from '@/apps/api/src/routes/patient-portal/forms/route'
 import { prisma } from '@/lib/prisma'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────

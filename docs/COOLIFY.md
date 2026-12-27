@@ -48,34 +48,32 @@ Notes for this deployment:
 - A server with Coolify installed (v4), and a domain whose **A record points to the server IP**,
   e.g. `dental.example.com`.
 - The repository connected to Coolify (GitHub App, or a deploy key for a private repo).
-- **The database migration baseline must be committed.** The repo currently has no table-creating
-  migration, so on an empty database the app would start with no tables. On any machine with Node and
-  network access, run once from the repo root:
+- The database migrations are already in the repository (`prisma/migrations/`). There is nothing to
+  generate: the tables are created on the first deploy.
 
-  ```bash
-  npm ci --ignore-scripts
-  mkdir -p prisma/migrations/20261209000000_postgres_baseline
-  npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script \
-    > prisma/migrations/20261209000000_postgres_baseline/migration.sql
-  git add prisma/migrations && git commit -m "Add PostgreSQL baseline migration" && git push
-  ```
-
-  The file should be thousands of lines long and start with `-- CreateEnum`. It creates the
-  `AuthSession` and `PasswordResetToken` tables the JWT layer uses. Do not skip this step.
-
-Generate the secrets now (keep them somewhere safe; you will paste them into Coolify):
+Generate the secrets on the server (Coolify → **Servers → your server → Terminal**). The output can be
+pasted straight into the application's Environment Variables in **Developer view**. Don't share it:
 
 ```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"   # NEXTAUTH_SECRET (mobile app + patient portal)
-node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"   # JWT_SECRET (staff web access tokens)
-node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"   # JWT_REFRESH_SECRET (staff web refresh tokens — different from JWT_SECRET)
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"      # ENCRYPTION_KEY (64 hex chars)
-node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"      # CRON_SECRET
+for k in NEXTAUTH_SECRET JWT_SECRET JWT_REFRESH_SECRET ENCRYPTION_KEY CRON_SECRET; do
+  echo "$k=$(openssl rand -hex 32)"
+done
 ```
 
 ---
 
 ## 2. Create the project and the database
+
+**Already have a PostgreSQL server (for example one that also holds a POS or school app)?** Use it. Add
+one empty database named `dental` in pgAdmin or any other database tool, create no tables, and skip to
+step 3. `DATABASE_URL` is the other app's URL with the name after the last `/` changed to `dental`:
+
+`postgresql://USER:PASSWORD@HOST:5432/dental`
+
+Never point it at the other app's database: the migration stops with `P3005` when the database is not
+empty. A separate schema (`?schema=...`) is not supported by this app.
+
+Otherwise create a new one:
 
 1. Coolify → **Projects → + Add** → name it `dental-erp`. Open the project and its **production** environment.
 2. **+ New → Database → PostgreSQL** (version 17 or 16).
@@ -169,7 +167,7 @@ Without it, uploaded files disappear on every redeploy.
 2. Watch **Deployment logs**. You should see, in order:
    - the image build finishing,
    - `Applying database migrations...` then Prisma applying `postgres_baseline`,
-   - `DentalERP API listening on http://0.0.0.0:3000 (219 routes, web app)`.
+   - `DentalERP API listening on http://0.0.0.0:3000 (223 routes, web app)`.
 3. The status turns **Running (healthy)**.
 
 ---
@@ -211,7 +209,8 @@ confirm two cookies are set after signing in: `dental_access` and `dental_refres
 | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Build fails at `npm ci` or with "vite: not found"                                                               | `NODE_ENV` was set in Coolify. Delete it.                                                                                                                                        |
 | App logs `JWT_SECRET is not set (or shorter than 32 characters)` and refuses to start                           | Set `NEXTAUTH_SECRET`, `JWT_SECRET` and `JWT_REFRESH_SECRET` — all three, each 32+ characters, all different from each other.                                                    |
-| Logs show `No migration found` or the app errors with "relation ... does not exist"                             | The baseline migration was not committed (section 1).                                                                                                                            |
+| `P3005: The database schema is not empty`                                                                       | `DATABASE_URL` names another app's database. Create an empty one and use its name (section 2).                                                                                   |
+| Logs show `No migration found` or the app errors with "relation ... does not exist"                             | `RUN_MIGRATIONS` is not set to `true`.                                                                                                                                           |
 | `P1001: Can't reach database server`                                                                            | Wrong host in `DATABASE_URL` (use the **internal** URL), or database and app are on different networks/servers.                                                                  |
 | `P1000` authentication failed                                                                                   | Password mismatch, or special characters in the password that need URL-encoding.                                                                                                 |
 | 502 / Bad Gateway                                                                                               | "Ports Exposes" is not `3000`, or the container is unhealthy. Check the logs.                                                                                                    |

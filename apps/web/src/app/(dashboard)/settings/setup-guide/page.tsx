@@ -26,7 +26,6 @@ import {
   Mail,
   Smartphone,
   Star,
-  Video,
   BookOpen,
   ArrowLeft,
   ClipboardList,
@@ -100,7 +99,6 @@ const SECTION_META: SectionMeta[] = [
   },
   { id: 'ai', icon: Sparkles, color: 'text-amber-600 bg-amber-50', priority: 'optional' },
   { id: 'devices', icon: Cpu, color: 'text-slate-600 bg-slate-50', priority: 'optional' },
-  { id: 'video', icon: Video, color: 'text-rose-600 bg-rose-50', priority: 'optional' },
   { id: 'security', icon: Shield, color: 'text-teal-600 bg-teal-50', priority: 'recommended' },
   {
     id: 'data-import',

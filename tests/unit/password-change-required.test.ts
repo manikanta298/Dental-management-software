@@ -60,7 +60,8 @@ const { getAuthenticatedHospital } = await import('@/lib/api-helpers')
 const { POST: mobileToken } = await import('@/apps/api/src/routes/auth/mobile-token/route')
 const { GET: passwordPolicy } = await import('@/apps/api/src/routes/password-policy/route')
 // The dashboard's server-side checks (formerly app/(dashboard)/layout.tsx).
-const { GET: dashboardLayout } = await import('@/apps/api/src/routes/loaders/dashboard-layout/route')
+const { GET: dashboardLayout } =
+  await import('@/apps/api/src/routes/loaders/dashboard-layout/route')
 
 const webSession = {
   user: { id: 'u1', email: 'a@clinic.test', name: 'A', role: 'DOCTOR', hospitalId: 'h1' },
@@ -145,7 +146,11 @@ describe('GET /api/password-policy', () => {
     passwordPolicy(new NextRequest(`http://localhost/api/password-policy${query}`))
 
   it('gives a reset link’s clinic rules without signing in', async () => {
-    h.tokenFindUnique.mockResolvedValue({ userId: 'u1', expiresAt: new Date(Date.now() + 60_000), usedAt: null })
+    h.tokenFindUnique.mockResolvedValue({
+      userId: 'u1',
+      expiresAt: new Date(Date.now() + 60_000),
+      usedAt: null,
+    })
     h.userFindUnique.mockResolvedValue({ hospitalId: 'h1', mustChangePassword: false })
     h.settingFindMany.mockResolvedValue([{ key: 'passwordMinLength', value: '12' }])
 

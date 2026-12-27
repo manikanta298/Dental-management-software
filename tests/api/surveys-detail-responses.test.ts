@@ -9,7 +9,8 @@ vi.mock('@/lib/api-helpers', () => mockAuth)
 vi.mock('@/lib/prisma', () => ({ prisma, default: prisma }))
 
 const surveyDetailModule = await import('@/apps/api/src/routes/communications/surveys/[id]/route')
-const responsesModule = await import('@/apps/api/src/routes/communications/surveys/[id]/responses/route')
+const responsesModule =
+  await import('@/apps/api/src/routes/communications/surveys/[id]/responses/route')
 
 function makeDetailRequest(method: string, body?: any) {
   return new Request('http://localhost/api/communications/surveys/survey-1', {
@@ -274,6 +275,23 @@ describe('Surveys Detail & Responses API', () => {
       expect(body.statistics.sentimentCounts.positive).toBe(1)
       expect(body.statistics.sentimentCounts.neutral).toBe(1)
       expect(body.statistics.sentimentCounts.negative).toBe(1)
+    })
+
+    it('refuses anyone who is not signed in, and reads nothing', async () => {
+      mockAuth.requireAuthAndRole.mockResolvedValue({
+        error: new Response(null, { status: 401 }),
+        hospitalId: null,
+      })
+      const res = await responsesModule.GET(makeResponseRequest('GET'), ctx)
+      expect(res.status).toBe(401)
+      expect(prisma.surveyResponse.findMany).not.toHaveBeenCalled()
+    })
+
+    it("only reads the signed-in clinic's surveys", async () => {
+      ;(prisma.surveyResponse.findMany as any).mockResolvedValue([])
+      await responsesModule.GET(makeResponseRequest('GET'), ctx)
+      const { where } = (prisma.surveyResponse.findMany as any).mock.calls[0][0]
+      expect(where).toEqual({ surveyId: 'survey-1', survey: { hospitalId: 'hospital-1' } })
     })
 
     it('handles empty responses', async () => {

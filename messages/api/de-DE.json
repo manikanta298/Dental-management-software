@@ -10,7 +10,6 @@
   "A user with this email already exists in your hospital": "In Ihrer Praxis gibt es bereits einen Benutzer mit dieser E-Mail-Adresse",
   "A video consultation already exists for this appointment": "Für diesen Termin gibt es bereits eine Videosprechstunde",
   "AI service error": "Fehler beim KI-Dienst",
-  "Access denied": "Zugriff verweigert",
   "Active payment plan not found": "Kein aktiver Zahlungsplan gefunden",
   "Alert ID is required": "Hinweis-ID ist erforderlich",
   "Alert not found": "Hinweis nicht gefunden",
@@ -263,7 +262,6 @@
   "Failed to send email": "Die E-Mail konnte nicht gesendet werden",
   "Failed to send test SMS": "Die Test-SMS konnte nicht gesendet werden",
   "Failed to send test email": "Die Test-E-Mail konnte nicht gesendet werden",
-  "Failed to serve file": "Die Datei konnte nicht ausgeliefert werden",
   "Failed to start treatment": "Die Behandlung konnte nicht begonnen werden",
   "Failed to submit form": "Das Formular konnte nicht abgeschickt werden",
   "Failed to submit response": "Die Antwort konnte nicht abgeschickt werden",
@@ -309,7 +307,6 @@
   "Failed to upload photo": "Das Foto konnte nicht hochgeladen werden",
   "File contains no data rows": "Die Datei enthält keine Datenzeilen",
   "File exceeds 20MB limit": "Die Datei ist größer als 20 MB",
-  "File not found": "Datei nicht gefunden",
   "File not found in storage": "Datei nicht im Speicher gefunden",
   "File size exceeds 10MB limit": "Die Datei ist größer als 10 MB",
   "File size exceeds 2 MB limit": "Die Datei ist größer als 2 MB",
@@ -595,5 +592,12 @@
   "shifts must be an array": "shifts muss ein Array sein",
   "templateId is required": "templateId ist erforderlich",
   "token, orderId, paymentId are required": "token, orderId und paymentId sind erforderlich",
-  "The clinic is closed on this day": "Die Praxis ist an diesem Tag geschlossen"
+  "The clinic is closed on this day": "Die Praxis ist an diesem Tag geschlossen",
+  "Package not found": "Paket nicht gefunden",
+  "Failed to fetch packages": "Pakete konnten nicht geladen werden",
+  "Failed to save package": "Paket konnte nicht gespeichert werden",
+  "Enter a package name, price and number of sittings": "Geben Sie Paketname, Preis und Anzahl der Sitzungen ein",
+  "No sittings left to book on this package": "Für dieses Paket sind keine Sitzungen mehr buchbar",
+  "Appointments are booked on a package in this invoice": "Für ein Paket dieser Rechnung sind Termine gebucht",
+  "Invalid date": "Ungültiges Datum"
 }

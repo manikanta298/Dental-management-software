@@ -40,7 +40,10 @@ import {
   GET as templatesGET,
 } from '@/apps/api/src/routes/communications/templates/route'
 import { POST as smsPOST, GET as smsGET } from '@/apps/api/src/routes/communications/sms/route'
-import { POST as emailPOST, GET as emailGET } from '@/apps/api/src/routes/communications/email/route'
+import {
+  POST as emailPOST,
+  GET as emailGET,
+} from '@/apps/api/src/routes/communications/email/route'
 
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import { templateService } from '@/lib/services/template.service'

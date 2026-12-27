@@ -870,7 +870,13 @@
       "errNoItems": "Bitte fügen Sie mindestens eine Position zur Rechnung hinzu",
       "errDescription": "Alle Positionen müssen eine Beschreibung haben",
       "errQuantity": "Die Menge muss größer als 0 sein",
-      "errUnitPrice": "Der Einzelpreis darf nicht negativ sein"
+      "errUnitPrice": "Der Einzelpreis darf nicht negativ sein",
+      "priceList": "Preisliste",
+      "priceListDesc": "Paket oder Leistung wählen, der festgelegte Preis wird übernommen",
+      "addPackage": "Paket hinzufügen",
+      "addProcedure": "Leistung hinzufügen",
+      "packageOption": "{name} · {count, plural, one {# Sitzung} other {# Sitzungen}} · {price}",
+      "procedureOption": "{name} · {price}"
     },
     "dashboard": {
       "title": "Billing & Finance",
@@ -934,7 +940,16 @@
       "completed": "Completed",
       "defaulted": "Defaulted",
       "outstandingEmi": "Outstanding EMI",
-      "createPlan": "Create New Payment Plan"
+      "createPlan": "Create New Payment Plan",
+      "packages": "Pakete",
+      "packagesDesc": "Festpreise für mehrere Sitzungen",
+      "managePackages": "Pakete ansehen",
+      "noPackages": "Noch keine Pakete",
+      "recentPatients": "Neueste Patienten",
+      "recentPatientsDesc": "Neueste Patienten zuerst",
+      "noPatients": "Noch keine Patienten",
+      "bill": "Abrechnen",
+      "sittingsCount": "{count, plural, one {# Sitzung} other {# Sitzungen}}"
     },
     "invoiceEdit": {
       "title": "Rechnung {number} bearbeiten",
@@ -1042,6 +1057,31 @@
       "errSettled": "Geben Sie den erhaltenen Betrag ein.",
       "cancel": "Abbrechen",
       "save": "Speichern"
+    },
+    "packages": {
+      "title": "Pakete",
+      "subtitle": "Behandlungspakete mit Festpreis und Sitzungszahl",
+      "add": "Neues Paket",
+      "edit": "Paket bearbeiten",
+      "name": "Name",
+      "description": "Beschreibung",
+      "price": "Preis",
+      "sittings": "Sitzungen",
+      "taxable": "Steuerpflichtig",
+      "status": "Status",
+      "active": "Aktiv",
+      "inactive": "Ausgeblendet",
+      "activate": "Einblenden",
+      "deactivate": "Ausblenden",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "loading": "Pakete werden geladen...",
+      "empty": "Noch keine Pakete",
+      "loadError": "Pakete konnten nicht geladen werden",
+      "saveError": "Das Paket konnte nicht gespeichert werden",
+      "invalid": "Geben Sie Name, Preis und mindestens eine Sitzung ein",
+      "bill": "Paket abrechnen",
+      "soldNote": "Änderungen gelten nur für neue Verkäufe. Verkaufte Pakete behalten Preis und Sitzungen."
     }
   },
   "patients": {
@@ -1405,7 +1445,11 @@
       "selectDateError": "Bitte wählen Sie ein Datum aus",
       "selectTimeError": "Bitte wählen Sie ein Zeitfenster aus",
       "noSlotsAvailable": "Keine Zeitfenster verfügbar",
-      "createFailed": "Termin konnte nicht erstellt werden"
+      "createFailed": "Termin konnte nicht erstellt werden",
+      "package": "Paket",
+      "noPackage": "Nicht Teil eines Pakets",
+      "sittingsLeft": "{name}: noch {remaining} von {total} Sitzungen",
+      "packageFull": "{name}: keine Sitzung mehr buchbar"
     },
     "detail": {
       "notFound": "Termin nicht gefunden",
@@ -1453,7 +1497,10 @@
       "cancellationReason": "Stornierungsgrund",
       "cancellationPlaceholder": "Grund für die Stornierung eingeben",
       "keepAppointment": "Termin behalten",
-      "cancelAppointment": "Termin stornieren"
+      "cancelAppointment": "Termin stornieren",
+      "package": "Paket",
+      "sittings": "Noch {remaining} von {total} Sitzungen",
+      "otherBooked": "{count} gebucht"
     },
     "edit": {
       "title": "Edit Appointment",
@@ -2316,7 +2363,20 @@
     "createInvoice": "Rechnung erstellen",
     "billPatient": "Patient abrechnen",
     "viewReports": "Berichte anzeigen",
-    "analytics": "Analysen"
+    "analytics": "Analysen",
+    "newPatient": "Neuer Patient",
+    "todayList": "Terminliste für heute",
+    "todayListDesc": "Alle heutigen Termine mit Terminart",
+    "noToday": "Heute keine Termine",
+    "dailyBusiness": "Tagesgeschäft",
+    "dailyBusinessDesc": "Einnahmen, Rechnungen und behandelte Patienten eines Tages",
+    "chooseDay": "Tag wählen",
+    "collected": "Eingenommen",
+    "billsMade": "{count, plural, one {# Rechnung erstellt} other {# Rechnungen erstellt}}",
+    "patientsSeen": "Behandelte Patienten",
+    "seenOfBooked": "{seen} von {booked}",
+    "newPatients": "Neue Patienten",
+    "refunded": "Erstattet: {amount}"
   },
   "pay": {
     "createFailed": "Failed to create payment",
@@ -5378,7 +5438,8 @@
     "Forms": "Formulare",
     "Integrations": "Integrationen",
     "Pricing Advisor": "Preisberater",
-    "Data Import": "Datenimport"
+    "Data Import": "Datenimport",
+    "Packages": "Pakete"
   },
   "layout": {
     "collapseSidebar": "Seitenleiste einklappen",

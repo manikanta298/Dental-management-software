@@ -120,6 +120,7 @@ model Hospital {
   patientInsurances    PatientInsurance[]
   preAuthorizations    PreAuthorization[]
   membershipPlans      MembershipPlan[]
+  treatmentPackages    TreatmentPackage[]
   patientMemberships   PatientMembership[]
   referrals            Referral[]
   loyaltyTransactions  LoyaltyTransaction[]
@@ -660,6 +661,9 @@ model Appointment {
   isVirtual           Boolean @default(false)
   videoConsultationId String?
 
+  // The sold package (an invoice line) this visit uses one sitting of.
+  packageItemId String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -669,6 +673,7 @@ model Appointment {
   treatments        Treatment[]
   reminders         AppointmentReminder[]
   videoConsultation VideoConsultation?
+  packageItem       InvoiceItem?          @relation(fields: [packageItemId], references: [id], onDelete: SetNull)
 
   @@unique([hospitalId, appointmentNo])
   @@index([hospitalId])
@@ -676,6 +681,7 @@ model Appointment {
   @@index([patientId])
   @@index([doctorId])
   @@index([status])
+  @@index([packageItemId])
 }
 
 model AppointmentReminder {
@@ -1086,10 +1092,32 @@ model Invoice {
   @@index([createdAt])
 }
 
+model TreatmentPackage {
+  id          String   @id @default(cuid())
+  hospitalId  String
+  name        String
+  description String?  @db.Text
+  price       Decimal  @db.Decimal(10, 2)
+  sittings    Int      @default(1)
+  taxable     Boolean  @default(true)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  hospital     Hospital      @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  invoiceItems InvoiceItem[]
+
+  @@index([hospitalId])
+}
+
 model InvoiceItem {
   id          String  @id @default(cuid())
   invoiceId   String
   treatmentId String?
+  // Set when this line sells a treatment package. packageSittings is a copy taken
+  // at billing time, so editing the package later never changes what was sold.
+  packageId       String?
+  packageSittings Int?
 
   description String
   quantity    Int     @default(1)
@@ -1101,6 +1129,10 @@ model InvoiceItem {
 
   invoice   Invoice    @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   treatment Treatment? @relation(fields: [treatmentId], references: [id])
+  package      TreatmentPackage? @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  appointments Appointment[]
+
+  @@index([packageId])
 }
 
 model Payment {

@@ -14,7 +14,10 @@ vi.mock('@/lib/api-helpers', () => ({
 // ── Imports (after mocks) ────────────────────────────────────────────────────
 
 import { GET as categoriesGET } from '@/apps/api/src/routes/inventory/categories/route'
-import { GET as suppliersGET, POST as suppliersPOST } from '@/apps/api/src/routes/inventory/suppliers/route'
+import {
+  GET as suppliersGET,
+  POST as suppliersPOST,
+} from '@/apps/api/src/routes/inventory/suppliers/route'
 import {
   GET as transactionsGET,
   POST as transactionsPOST,

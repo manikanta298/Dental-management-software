@@ -15,7 +15,10 @@ vi.mock('@/lib/api-helpers', () => ({
 import { GET as crmDashboardGET } from '@/apps/api/src/routes/crm/dashboard/route'
 import { GET as loyaltyGET, POST as loyaltyPOST } from '@/apps/api/src/routes/loyalty/route'
 import { GET as plansGET, POST as plansPOST } from '@/apps/api/src/routes/memberships/plans/route'
-import { POST as enrollPOST, GET as enrollGET } from '@/apps/api/src/routes/memberships/enroll/route'
+import {
+  POST as enrollPOST,
+  GET as enrollGET,
+} from '@/apps/api/src/routes/memberships/enroll/route'
 import { GET as referralsGET, POST as referralsPOST } from '@/apps/api/src/routes/referrals/route'
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'

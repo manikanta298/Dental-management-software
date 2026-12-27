@@ -48,8 +48,14 @@ import {
   DELETE as templateDetailDELETE,
 } from '@/apps/api/src/routes/communications/templates/[id]/route'
 import { POST as bulkSMSPOST } from '@/apps/api/src/routes/communications/sms/bulk/route'
-import { GET as surveysGET, POST as surveysPOST } from '@/apps/api/src/routes/communications/surveys/route'
-import { POST as triggersPOST, GET as triggersGET } from '@/apps/api/src/routes/communications/triggers/route'
+import {
+  GET as surveysGET,
+  POST as surveysPOST,
+} from '@/apps/api/src/routes/communications/surveys/route'
+import {
+  POST as triggersPOST,
+  GET as triggersGET,
+} from '@/apps/api/src/routes/communications/triggers/route'
 import { GET as feedbackAnalyticsGET } from '@/apps/api/src/routes/communications/feedback/analytics/route'
 import { requireAuthAndRole } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'

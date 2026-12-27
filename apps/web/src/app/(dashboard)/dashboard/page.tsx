@@ -13,6 +13,7 @@ import {
   ArrowUpRight,
   ArrowDownRight,
   Package,
+  UserPlus,
 } from 'lucide-react'
 import Link from 'next/link'
 import {
@@ -30,6 +31,8 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts'
+import { DailyBusiness } from '@/components/dashboard/daily-business'
+import { TodayAppointments } from '@/components/dashboard/today-appointments'
 import { InsightsPanel } from '@/components/ai/insights-panel'
 import { CHART_COLORS } from '@/lib/chart-theme'
 import { useClinicFormatters } from '@/components/i18n/clinic-locale-provider'
@@ -177,10 +180,22 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Welcome message */}
-      <div>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{t('title')}</h1>
-        <p className="text-muted-foreground">{t('welcomeSubtitle')}</p>
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{t('title')}</h1>
+          <p className="text-muted-foreground">{t('welcomeSubtitle')}</p>
+        </div>
+        <Link href="/patients/new">
+          <Button className="w-full md:w-auto">
+            <UserPlus className="h-4 w-4 mr-2" />
+            {t('newPatient')}
+          </Button>
+        </Link>
       </div>
+
+      <DailyBusiness />
+
+      <TodayAppointments />
 
       {/* AI Insights */}
       <InsightsPanel />

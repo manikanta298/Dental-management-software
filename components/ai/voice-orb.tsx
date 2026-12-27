@@ -178,7 +178,7 @@ export function VoiceOrb({ state, audioLevel, size = 120, onPress, disabled }: V
       </span>
 
       {/* Keyframes */}
-      <style jsx>{`
+      <style>{`
         @keyframes orb-ripple {
           0% {
             transform: scale(0.8);
