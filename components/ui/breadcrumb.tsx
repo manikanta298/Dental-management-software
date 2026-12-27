@@ -20,6 +20,7 @@ const ROUTE_LABELS: Record<string, string> = {
   prescriptions: 'Prescriptions',
   medications: 'Drug Catalog',
   video: 'Video Consults',
+  packages: 'Packages',
   chat: 'AI Chat',
   crm: 'CRM',
   sterilization: 'Sterilization',

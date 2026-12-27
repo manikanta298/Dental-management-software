@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { z } from 'zod'
 import { logger } from '@/lib/logger'
+import { requireAuthAndRole } from '@/lib/api-helpers'
 import { translateError } from '@/lib/i18n/api-messages'
 
 const submitResponseSchema = z.object({
@@ -82,15 +83,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
 }
 
-// GET /api/communications/surveys/[id]/responses - Get survey responses
+// GET /api/communications/surveys/[id]/responses - Get survey responses (staff only)
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { error: authError, hospitalId } = await requireAuthAndRole()
+  if (authError || !hospitalId) {
+    return (
+      authError ||
+      NextResponse.json({ error: await translateError('Unauthorized') }, { status: 401 })
+    )
+  }
+
   try {
     const { id } = await params
-    // This endpoint requires authentication
-    // const session = await auth();
-    // if (!session?.user) {
-    //   return NextResponse.json({ error: await translateError('Unauthorized') }, { status: 401 });
-    // }
 
     const searchParams = req.nextUrl.searchParams
     const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : 100
@@ -98,6 +102,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const responses = await prisma.surveyResponse.findMany({
       where: {
         surveyId: id,
+        survey: { hospitalId },
       },
       orderBy: {
         createdAt: 'desc',

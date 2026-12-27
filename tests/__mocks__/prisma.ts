@@ -587,6 +587,14 @@ const mockPrismaClient = {
     count: vi.fn(),
   },
 
+  // TreatmentPackage
+  treatmentPackage: {
+    findFirst: vi.fn(),
+    findMany: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+  },
+
   // MembershipPlan
   membershipPlan: {
     findUnique: vi.fn(),

@@ -5,6 +5,7 @@ import { generateInvoiceNo, calculateInvoiceTotals, gstConfig } from '@/lib/bill
 import { DiscountType, InvoiceStatus, Prisma } from '@/lib/generated/prisma/client'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { packageFieldsForItems } from '@/lib/packages'
 
 // GET - List invoices with filters
 export async function GET(request: NextRequest) {
@@ -242,6 +243,14 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const packageFields = await packageFieldsForItems(hospitalId, items)
+    if (!packageFields) {
+      return NextResponse.json(
+        { error: await translateError('Package not found') },
+        { status: 404 }
+      )
+    }
+
     // Calculate totals
     const calculatedTotals = calculateInvoiceTotals(
       items.map((item: any) => ({
@@ -298,13 +307,14 @@ export async function POST(request: NextRequest) {
         notes,
         termsAndConditions,
         items: {
-          create: items.map((item: any) => ({
+          create: items.map((item: any, index: number) => ({
             treatmentId: item.treatmentId || null,
             description: item.description,
             quantity: item.quantity,
             unitPrice: item.unitPrice,
             amount: item.quantity * item.unitPrice,
             taxable: item.taxable !== false,
+            ...packageFields[index],
           })),
         },
       },

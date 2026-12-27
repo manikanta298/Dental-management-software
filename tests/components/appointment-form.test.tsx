@@ -424,7 +424,7 @@ describe('NewAppointmentPage', () => {
       expect(screen.getByTestId('select-item-URGENT')).toBeInTheDocument()
     })
 
-    it('renders virtual visit toggle', async () => {
+    it('does not offer video visits', async () => {
       setupFetchMock()
       render(<NewAppointmentPage />)
 
@@ -432,8 +432,7 @@ describe('NewAppointmentPage', () => {
         expect(screen.getByText('New Appointment')).toBeInTheDocument()
       })
 
-      expect(screen.getByText(/Virtual Visit/)).toBeInTheDocument()
-      expect(screen.getByRole('switch')).toBeInTheDocument()
+      expect(screen.queryByText(/Virtual Visit/)).not.toBeInTheDocument()
     })
 
     it('renders chief complaint and notes fields', async () => {

@@ -16,9 +16,9 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Switch } from '@/components/ui/switch'
-import { ArrowLeft, Calendar, Clock, User, Search, Check, Loader2, Video } from 'lucide-react'
+import { ArrowLeft, Calendar, Clock, User, Search, Check, Loader2 } from 'lucide-react'
 import { formatTime } from '@/lib/appointment-utils'
+import type { PatientPackage } from '@/lib/packages'
 
 interface Patient {
   id: string
@@ -72,7 +72,8 @@ export default function NewAppointmentPage() {
   const [chairNumber, setChairNumber] = useState('')
   const [chiefComplaint, setChiefComplaint] = useState('')
   const [notes, setNotes] = useState('')
-  const [isVirtual, setIsVirtual] = useState(false)
+  const [packages, setPackages] = useState<PatientPackage[]>([])
+  const [packageItemId, setPackageItemId] = useState('none')
 
   // Fetch initial data
   useEffect(() => {
@@ -110,6 +111,24 @@ export default function NewAppointmentPage() {
 
     fetchData()
   }, [preselectedPatientId])
+
+  // Packages the patient has bought, with the sittings left on each
+  const selectedPatientId = selectedPatient?.id
+  useEffect(() => {
+    setPackages([])
+    setPackageItemId('none')
+    if (!selectedPatientId) return
+    let current = true
+    fetch(`/api/patients/${selectedPatientId}/packages`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (current && Array.isArray(data?.packages)) setPackages(data.packages)
+      })
+      .catch((err) => console.error('Error fetching packages:', err))
+    return () => {
+      current = false
+    }
+  }, [selectedPatientId])
 
   // Fetch available time slots when doctor and date are selected
   useEffect(() => {
@@ -194,7 +213,7 @@ export default function NewAppointmentPage() {
           chairNumber: chairNumber ? parseInt(chairNumber) : null,
           chiefComplaint: chiefComplaint || null,
           notes: notes || null,
-          isVirtual,
+          ...(packageItemId !== 'none' ? { packageItemId } : {}),
         }),
       })
 
@@ -490,16 +509,30 @@ export default function NewAppointmentPage() {
                   </Select>
                 </div>
 
-                <div className="flex items-center justify-between rounded-lg border p-4 md:col-span-3">
-                  <div className="space-y-0.5">
-                    <Label className="flex items-center gap-2">
-                      <Video className="h-4 w-4 text-blue-600" />
-                      {t('virtualVisit')}
-                    </Label>
-                    <p className="text-sm text-muted-foreground">{t('virtualVisitDesc')}</p>
+                {packages.length > 0 && (
+                  <div className="space-y-2 md:col-span-3">
+                    <Label>{t('package')}</Label>
+                    <Select value={packageItemId} onValueChange={setPackageItemId}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">{t('noPackage')}</SelectItem>
+                        {packages.map((p) => (
+                          <SelectItem key={p.id} value={p.id} disabled={p.available < 1}>
+                            {p.available < 1
+                              ? t('packageFull', { name: p.name })
+                              : t('sittingsLeft', {
+                                  name: p.name,
+                                  remaining: p.remaining,
+                                  total: p.total,
+                                })}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
-                  <Switch checked={isVirtual} onCheckedChange={setIsVirtual} />
-                </div>
+                )}
 
                 <div className="space-y-2 md:col-span-3">
                   <Label>{t('chiefComplaint')}</Label>

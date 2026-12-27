@@ -28,7 +28,6 @@ import {
   Clock,
   Link2,
   CalendarClock,
-  Video,
   Zap,
   Star,
   Cpu,
@@ -96,12 +95,6 @@ export const navigation: NavSection[] = [
         ],
       },
       {
-        title: 'Video Consults',
-        href: '/video',
-        icon: Video,
-        roles: ['ADMIN', 'DOCTOR', 'RECEPTIONIST'],
-      },
-      {
         title: 'Treatments',
         href: '/treatments',
         icon: Stethoscope,
@@ -144,6 +137,11 @@ export const navigation: NavSection[] = [
             title: 'Payments',
             href: '/billing/payments',
             icon: CreditCard,
+          },
+          {
+            title: 'Packages',
+            href: '/billing/packages',
+            icon: Package,
           },
           {
             title: 'Payment Plans',

@@ -35,6 +35,7 @@ import { useClinicFormatters } from '@/components/i18n/clinic-locale-provider'
 import { ExportMenu } from '@/components/ui/export-menu'
 import { useSession } from '@/lib/auth-client'
 import { getNavigationForRole } from '@/config/nav'
+import { BillingShortcuts } from '@/components/billing/billing-shortcuts'
 
 interface SummaryData {
   summary: {
@@ -392,6 +393,8 @@ export default function BillingPage() {
         </div>
       )}
 
+      <BillingShortcuts />
+
       {/* Quick Actions & Breakdowns */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {/* Quick Actions */}
@@ -414,6 +417,14 @@ export default function BillingPage() {
                 <Button variant="outline" className="w-full justify-start">
                   <CreditCard className="h-4 w-4 mr-2" />
                   {t('viewAllPayments')}
+                </Button>
+              </Link>
+            )}
+            {allowedPages.has('/billing/packages') && (
+              <Link href="/billing/packages" className="block">
+                <Button variant="outline" className="w-full justify-start">
+                  <Receipt className="h-4 w-4 mr-2" />
+                  {t('packages')}
                 </Button>
               </Link>
             )}
