@@ -15,7 +15,10 @@ vi.mock('@/lib/api-helpers', () => ({
 
 import { GET as dashboardGET } from '@/apps/api/src/routes/dashboard/stats/route'
 import { GET as searchGET } from '@/apps/api/src/routes/search/route'
-import { GET as notificationsGET, PUT as notificationsPUT } from '@/apps/api/src/routes/notifications/route'
+import {
+  GET as notificationsGET,
+  PUT as notificationsPUT,
+} from '@/apps/api/src/routes/notifications/route'
 
 import { requireAuthAndRole, getAuthenticatedHospital } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
@@ -141,9 +144,6 @@ describe('GET /api/dashboard/stats', () => {
     expect(todayPending.status.in).toEqual(['SCHEDULED', 'CONFIRMED', 'CHECKED_IN', 'IN_PROGRESS'])
     // The clinic's one day, as a DATE column holds it: midnight UTC.
     expect(todayPending.scheduledDate.toISOString()).toMatch(/T00:00:00\.000Z$/)
-    expect(
-      todayPending.scheduledDate.lte.getTime() - todayPending.scheduledDate.gte.getTime()
-    ).toBeLessThan(24 * 60 * 60 * 1000)
     expect(body.data.charts).toBeDefined()
     expect(body.data.charts.appointmentsByStatus).toHaveLength(2)
     expect(body.data.recentActivity).toBeDefined()
