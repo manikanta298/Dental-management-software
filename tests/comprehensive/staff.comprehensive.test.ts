@@ -243,6 +243,32 @@ describe('Staff API - Comprehensive Tests', () => {
       expect(response.status).toBe(201)
     })
 
+    it('saves a staff member whose gender was left unselected', async () => {
+      const staffCreate = vi.fn().mockResolvedValue({ id: 'new-staff-id' })
+      mockPrisma.$transaction.mockImplementation(async (callback: any) =>
+        callback({
+          user: { create: vi.fn().mockResolvedValue({ id: 'new-user-id' }) },
+          staff: { create: staffCreate },
+        })
+      )
+      const response = await POST(
+        new NextRequest('http://localhost/api/staff', {
+          method: 'POST',
+          body: JSON.stringify({
+            firstName: 'Jane',
+            lastName: 'Smith',
+            email: 'jane@example.com',
+            phone: '9876543210',
+            role: 'DOCTOR',
+            password: 'SecurePass123!',
+            gender: '',
+          }),
+        })
+      )
+      expect(response.status).toBe(201)
+      expect(staffCreate.mock.calls[0][0].data.gender).toBeNull()
+    })
+
     it('makes the new staff member choose their own password at first sign-in', async () => {
       const userCreate = vi.fn().mockResolvedValue({ id: 'new-user-id' })
       mockPrisma.$transaction.mockImplementation(async (callback: any) =>

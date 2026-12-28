@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
 import { translateError } from '@/lib/i18n/api-messages'
+import { clinicClock } from '@/lib/clinic-day'
 import { clinicHoursOn, DEFAULT_CLINIC_HOURS, weekdayOf } from '@/lib/working-hours'
 
 /**
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
 
     const hospital = await prisma.hospital.findUnique({
       where: { slug },
-      select: { id: true, workingHours: true, patientPortalEnabled: true },
+      select: { id: true, workingHours: true, timezone: true, patientPortalEnabled: true },
     })
 
     if (!hospital) {
@@ -43,6 +44,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
 
     const dateObj = new Date(date)
     const clinicHours = clinicHoursOn(hospital.workingHours, dateObj)
+    const clock = clinicClock(hospital?.timezone)
 
     // Check holiday
     const holiday = await prisma.holiday.findFirst({
@@ -126,10 +128,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
         return slotStart < aptEnd && slotEnd > aptStart
       })
 
-      const now = new Date()
-      const isToday = dateObj.toDateString() === now.toDateString()
-      const isPast =
-        isToday && (h < now.getHours() || (h === now.getHours() && m <= now.getMinutes()))
+      const isPast = dateObj.toISOString().slice(0, 10) === clock.key && h * 60 + m <= clock.minutes
 
       slots.push({ time: timeStr, available: !isLunch && !isBooked && !isPast })
 
