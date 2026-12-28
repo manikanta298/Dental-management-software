@@ -57,3 +57,18 @@ export function clinicDay(timeZone: string, key?: string | null, now = new Date(
   }
   return result
 }
+
+/** What the clinic's own clock shows: the day, and minutes since midnight. */
+export function clinicClock(timeZone: string | null | undefined, now = new Date()) {
+  let offset: number
+  try {
+    offset = wallClockOffset(now.getTime(), timeZone || 'Asia/Kolkata')
+  } catch {
+    offset = wallClockOffset(now.getTime(), 'Asia/Kolkata')
+  }
+  const wall = new Date(now.getTime() + offset)
+  return {
+    key: wall.toISOString().slice(0, 10),
+    minutes: wall.getUTCHours() * 60 + wall.getUTCMinutes(),
+  }
+}

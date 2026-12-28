@@ -71,6 +71,15 @@ describe('navigation config', () => {
 })
 
 describe('getNavigationForRole', () => {
+  it('leaves out AI Chat and CRM, which are on hold', () => {
+    const nav = getNavigationForRole('ADMIN')
+    const hrefs = nav.flatMap((s) => s.items.map((i) => i.href))
+    expect(hrefs).toContain('/dashboard')
+    expect(hrefs).not.toContain('/chat')
+    expect(hrefs).not.toContain('/crm')
+    expect(nav.map((s) => s.title)).not.toContain('Engagement')
+  })
+
   it('ADMIN sees all sections', () => {
     const nav = getNavigationForRole('ADMIN')
     const titles = nav.map((s) => s.title)

@@ -157,13 +157,13 @@ describe('DashboardShell', () => {
     expect(screen.getByTestId('command-bar')).toBeInTheDocument()
   })
 
-  it('renders ChatWidget', () => {
+  it('leaves the chat button out while AI Chat is on hold', () => {
     render(
       <DashboardShell user={defaultUser} hospital={defaultHospital}>
         <p>Content</p>
       </DashboardShell>
     )
-    expect(screen.getByTestId('chat-widget')).toBeInTheDocument()
+    expect(screen.queryByTestId('chat-widget')).not.toBeInTheDocument()
   })
 
   it('renders KeyboardShortcutHelp', () => {

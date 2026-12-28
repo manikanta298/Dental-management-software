@@ -52,6 +52,16 @@ export interface NavSection {
   items: NavItem[]
 }
 
+/**
+ * Sections the clinic has put on hold. They leave the menu and every button that
+ * leads to them; their pages, APIs and data stay. Remove a line to bring one back.
+ */
+const ON_HOLD: string[] = ['/chat', '/crm']
+
+export function isOnHold(href: string): boolean {
+  return ON_HOLD.includes(href)
+}
+
 export const navigation: NavSection[] = [
   {
     title: 'Overview',
@@ -401,7 +411,7 @@ export function getNavigationForRole(role: string): NavSection[] {
     .map((section) => ({
       ...section,
       items: section.items
-        .filter((item) => !item.roles || item.roles.includes(role))
+        .filter((item) => !isOnHold(item.href) && (!item.roles || item.roles.includes(role)))
         .map((item) => ({
           ...item,
           subItems: item.subItems?.filter(

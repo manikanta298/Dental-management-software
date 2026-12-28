@@ -3,7 +3,7 @@
 // Settings → Clinic save them: one entry per weekday. They used to expect
 // {start, end}, which no clinic has, and failed with a 500 whenever the clinic
 // had set its hours.
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
 vi.mock('@/lib/prisma', () => import('../__mocks__/prisma'))
@@ -89,6 +89,17 @@ describe.each(routes)('%s slots with weekly clinic hours', (_name, get) => {
     expect(times[0]).toBe('10:00')
     expect(times.at(-1) < '12:00').toBe(true)
     expect(times).not.toContain('09:30')
+  })
+
+  describe('today', () => {
+    afterEach(() => vi.useRealTimers())
+
+    it('drops times the clinic’s clock has passed, whatever the server’s says', async () => {
+      // 11:05 in India, 05:35 on a server running in UTC.
+      vi.useFakeTimers({ now: new Date(`${MONDAY}T05:35:00Z`), toFake: ['Date'] })
+      const { slots } = await (await get(MONDAY)).json()
+      expect(slots.filter((s) => s.available).map((s) => s.time)).toEqual(['11:30'])
+    })
   })
 
   it('offers nothing on a day the clinic is closed', async () => {

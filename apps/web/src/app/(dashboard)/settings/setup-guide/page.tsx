@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
+import { isOnHold } from '@/config/nav'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -386,22 +387,24 @@ export default function SetupGuidePage() {
       </div>
 
       {/* Help Footer */}
-      <Card className="bg-primary/5 border-primary/20">
-        <CardContent className="pt-6">
-          <div className="text-center">
-            <h3 className="font-semibold mb-1">{t('helpTitle')}</h3>
-            <p className="text-sm text-muted-foreground mb-3">{t('helpBody')}</p>
-            <div className="flex flex-wrap justify-center gap-2">
-              <Link href="/chat">
-                <Button variant="default" size="sm">
-                  <MessageSquare className="w-4 h-4 mr-1" />
-                  {t('askAi')}
-                </Button>
-              </Link>
+      {!isOnHold('/chat') && (
+        <Card className="bg-primary/5 border-primary/20">
+          <CardContent className="pt-6">
+            <div className="text-center">
+              <h3 className="font-semibold mb-1">{t('helpTitle')}</h3>
+              <p className="text-sm text-muted-foreground mb-3">{t('helpBody')}</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Link href="/chat">
+                  <Button variant="default" size="sm">
+                    <MessageSquare className="w-4 h-4 mr-1" />
+                    {t('askAi')}
+                  </Button>
+                </Link>
+              </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
     </div>
   )
 }
