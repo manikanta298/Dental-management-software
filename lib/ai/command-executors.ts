@@ -572,14 +572,14 @@ export async function execCreateInvoice(params: Record<string, string>, hospital
   const sgstRate = 9
   const taxableAmount = subtotal
 
-  // Tax via the clinic's provider; place-of-supply (patient vs clinic region)
-  // drives India's intra/inter-state split.
+  // Tax via the clinic's provider. Treatment is given at the clinic, so its
+  // region is the place of supply wherever the patient lives.
   const hospital = await prisma.hospital.findUnique({
     where: { id: hospitalId },
     select: { country: true, state: true },
   })
   const taxResult = getTaxProvider(hospital?.country).calculate(taxableAmount, {
-    placeOfSupply: patient.state ?? undefined,
+    placeOfSupply: hospital?.state ?? undefined,
     clinicRegion: hospital?.state ?? undefined,
     rates: { cgstRate, sgstRate },
   })

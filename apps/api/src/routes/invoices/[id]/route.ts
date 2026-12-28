@@ -205,7 +205,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         sgstRate,
         {
           country: hospital?.country,
-          placeOfSupply: existingInvoice.patient?.state ?? undefined,
+          // Treatment is given at the clinic, wherever the patient lives.
+          placeOfSupply: hospital?.state ?? undefined,
           clinicRegion: hospital?.state ?? undefined,
         }
       )
