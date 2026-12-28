@@ -7,6 +7,8 @@ import { SidebarProvider } from './sidebar-context'
 import { AIProvider } from '@/components/ai/ai-provider'
 import { CommandBar } from '@/components/ai/command-bar'
 import { ChatWidget } from '@/components/ai/chat-widget'
+import { isOnHold } from '@/config/nav'
+import { cn } from '@/lib/utils'
 import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { KeyboardShortcutHelp } from '@/components/layout/keyboard-shortcut-help'
 
@@ -25,6 +27,7 @@ interface DashboardShellProps {
 }
 
 export function DashboardShell({ children, user, hospital }: DashboardShellProps) {
+  const chatShown = !isOnHold('/chat')
   return (
     <AIProvider>
       <SidebarProvider>
@@ -50,7 +53,13 @@ export function DashboardShell({ children, user, hospital }: DashboardShellProps
           {/* Main content */}
           <div className="flex flex-1 flex-col overflow-hidden">
             <Header user={user} />
-            <main className="flex-1 overflow-auto bg-muted/30 p-4 pb-24 md:p-6 md:pb-24">
+            <main
+              className={cn(
+                'flex-1 overflow-auto bg-muted/30 p-4 md:p-6',
+                // Room for the chat button, so it never covers a page's last button.
+                chatShown && 'pb-24 md:pb-24'
+              )}
+            >
               <Breadcrumb className="mb-4" />
               {children}
             </main>
@@ -58,7 +67,7 @@ export function DashboardShell({ children, user, hospital }: DashboardShellProps
         </div>
       </SidebarProvider>
       <CommandBar />
-      <ChatWidget />
+      {chatShown && <ChatWidget />}
       <KeyboardShortcutHelp />
     </AIProvider>
   )
