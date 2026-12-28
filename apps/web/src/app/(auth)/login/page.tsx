@@ -139,10 +139,12 @@ function LoginForm() {
           </p>
         </div>
 
-        <div className="mt-4 text-center text-xs text-muted-foreground border-t pt-4">
-          <p>{t('demoCredentials')}</p>
-          <p className="font-mono mt-1">admin@demo-dental.com / Admin@123</p>
-        </div>
+        {import.meta.env.VITE_DEMO_MODE === 'true' && (
+          <div className="mt-4 text-center text-xs text-muted-foreground border-t pt-4">
+            <p>{t('demoCredentials')}</p>
+            <p className="font-mono mt-1">admin@demo-dental.com / Admin@123</p>
+          </div>
+        )}
       </CardContent>
     </Card>
   )

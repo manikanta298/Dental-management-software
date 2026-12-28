@@ -223,8 +223,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Tax provider is driven by the clinic's country; place-of-supply (the
-    // patient's region vs the clinic's) decides India's intra/inter-state split.
+    // Tax provider is driven by the clinic's country and region.
     const hospital = await prisma.hospital.findUnique({
       where: { id: hospitalId },
       select: { country: true, state: true },
@@ -264,7 +263,9 @@ export async function POST(request: NextRequest) {
       sgstRate,
       {
         country: hospital?.country,
-        placeOfSupply: patient.state ?? undefined,
+        // Treatment is given at the clinic, so that is the place of supply wherever
+        // the patient lives: always CGST + SGST in India, never IGST.
+        placeOfSupply: hospital?.state ?? undefined,
         clinicRegion: hospital?.state ?? undefined,
       }
     )
